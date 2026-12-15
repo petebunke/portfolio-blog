@@ -102,12 +102,12 @@ function PostCard({ post }: { post: PostSummary }) {
 
 // --- The grid ----------------------------------------------------------------
 
-/** A row of 2 cards, then rows of 3. */
+/** Two rows of 2 cards, then rows of 3. */
 function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
   return (
     <Grid container spacing={2} columns={12}>
       {posts.map((post, index) => (
-        <Grid key={post.id} size={{ xs: 12, sm: 6, md: index < 2 ? 6 : 4 }}>
+        <Grid key={post.id} size={{ xs: 12, sm: 6, md: index < 4 ? 6 : 4 }}>
           <PostCard post={post} />
         </Grid>
       ))}

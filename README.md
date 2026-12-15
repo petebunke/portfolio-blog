@@ -41,7 +41,7 @@ Open http://localhost:3000.
 
 | URL | What it is |
 | --- | --- |
-| `/` | Blog home: the template's featured card grid, then the "Latest" list |
+| `/` | Blog home: a card grid (two rows of 2, then a row of 3), then a "More posts" list. Posts are in chronological order, oldest first |
 | `/blog/your-post-slug` | **Post page**: the same category/search/RSS bar as the home page, then the masthead (category, title, summary, authors, date, reading time, cover image), the article, its tags, and "Keep reading" suggestions |
 | `/category/design` | The home layout filtered to one category (the category chips link here) |
 | `/tag/ux` | The home layout filtered to one tag (tag chips on post pages link here) |
@@ -49,7 +49,7 @@ Open http://localhost:3000.
 | `/rss.xml` | RSS feed (the RSS button) |
 | `/studio` | Sanity Studio, where you write posts |
 
-**Featured posts:** posts with **Featured** switched on in Sanity fill the card grid at the top first. The grid is topped up with the newest posts, and everything else goes in "Latest".
+**Featured posts:** posts with **Featured** switched on in Sanity fill the card grid at the top first. The grid is then topped up in date order (oldest first), and everything else goes under "More posts". To reorder posts, change their **Published at** date.
 
 ## Connecting Sanity
 

@@ -5,8 +5,8 @@ import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 
-// Cards in the grid: a row of 2, then two rows of 3. Older posts go in "Latest".
-const FEATURED_COUNT = 8;
+// Cards in the grid: two rows of 2, then a row of 3. The rest go in "More posts".
+const FEATURED_COUNT = 7;
 
 function matches(post: PostSummary, query: string) {
   const haystack = [
@@ -27,10 +27,11 @@ function matches(post: PostSummary, query: string) {
 
 /**
  * A blog listing: header, category filters, search, the featured card grid
- * and the "Latest" list. Used by the home, category, tag and search pages.
+ * and the "More posts" list. Used by the home, category, tag and search pages.
  *
- * Posts marked "featured" in Sanity go into the card grid first; the grid is
- * then topped up with the newest posts. Everything else is listed in "Latest".
+ * Posts are in chronological order (oldest first). Posts marked "featured" in
+ * Sanity go into the card grid first; the grid is then topped up in order.
+ * Everything else is listed under "More posts".
  */
 export default function Blog({
   posts,

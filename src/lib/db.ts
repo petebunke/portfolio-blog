@@ -330,13 +330,13 @@ function toSummary(
   };
 }
 
-/** All posts, newest first, without their bodies. */
+/** All posts in chronological order (oldest first), without their bodies. */
 export function readAllPosts(): PostSummary[] {
   const rows = getDb()
     .prepare(
       `SELECT ${POST_COLUMNS}
        FROM posts p LEFT JOIN categories c ON c.id = p.category_id
-       ORDER BY p.published_at DESC`,
+       ORDER BY p.published_at ASC, p.title ASC`,
     )
     .all() as PostRow[];
   const { authorsByPost, tagsByPost } = loadRelations(rows.map((r) => r.id));

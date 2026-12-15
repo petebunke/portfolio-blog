@@ -65,7 +65,7 @@ const TitleLink = styled(NextLink)(({ theme }) => ({
 
 export default function Latest({
   posts,
-  title = 'Latest',
+  title = 'More posts',
 }: {
   posts: PostSummary[];
   title?: string;

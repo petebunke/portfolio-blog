@@ -10,7 +10,8 @@ const escape = (text: string) =>
     .replace(/"/g, '&quot;');
 
 export async function GET() {
-  const posts = await getAllPosts();
+  // Feeds list the newest post first.
+  const posts = [...(await getAllPosts())].reverse();
   const items = posts
     .slice(0, 50)
     .map((post) => {
