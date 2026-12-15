@@ -70,7 +70,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
       {related.length > 0 && (
         <>
           <Divider sx={{ my: 4 }} />
-          <Latest posts={related} title="Related work" hideAuthors />
+          <Latest posts={related} title="Related work" />
         </>
       )}
     </>

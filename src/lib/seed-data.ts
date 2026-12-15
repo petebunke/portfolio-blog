@@ -140,7 +140,7 @@ const demoPosts: DemoPost[] = [
     category: 'product', tags: ['releases'], authors: ['travis-howard'],
     publishedAt: '2026-10-27T09:00:00.000Z', image: 6, featured: true, topic: 'product efficiency',
   },
-  // The rest are listed under "More posts".
+  // The rest are listed under "Related work".
   {
     slug: 'the-future-of-ai-in-software-engineering',
     title: 'The future of AI in software engineering',

@@ -5,7 +5,7 @@ import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 
-// Cards in the grid: two rows of 2, then a row of 3. The rest go in "More posts".
+// Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
 
 function matches(post: PostSummary, query: string) {
@@ -27,11 +27,11 @@ function matches(post: PostSummary, query: string) {
 
 /**
  * A blog listing: header, category filters, search, the featured card grid
- * and the "More posts" list. Used by the home, category, tag and search pages.
+ * and the "Related work" list. Used by the home, category, tag and search pages.
  *
  * Posts are in chronological order (oldest first). Posts marked "featured" in
  * Sanity go into the card grid first; the grid is then topped up in order.
- * Everything else is listed under "More posts".
+ * Everything else is listed under "Related work".
  */
 export default function Blog({
   posts,
