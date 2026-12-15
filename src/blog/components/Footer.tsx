@@ -19,17 +19,7 @@ import SitemarkIcon from './SitemarkIcon';
 function Copyright({ year }: { year: number }) {
   return (
     <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-      {'Copyright © '}
-      <Link
-        href="https://mui.com/"
-        sx={{
-          color: 'text.secondary',
-        }}
-      >
-        Sitemark
-      </Link>
-      &nbsp;
-      {year}
+      © Pete Bunke, {year}. All rights reserved.
     </Typography>
   );
 }
@@ -283,6 +273,17 @@ export default function Footer({ year }: { year: number }) {
             <IconButton
               color="inherit"
               size="small"
+              href="https://github.com/petebunke"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              sx={{ alignSelf: 'center' }}
+            >
+              <GitHubIcon />
+            </IconButton>
+            <IconButton
+              color="inherit"
+              size="small"
               href="https://www.youtube.com/user/petebunke"
               target="_blank"
               rel="noopener noreferrer"
@@ -301,17 +302,6 @@ export default function Footer({ year }: { year: number }) {
               sx={{ alignSelf: 'center' }}
             >
               <LinkedInIcon />
-            </IconButton>
-            <IconButton
-              color="inherit"
-              size="small"
-              href="https://github.com/petebunke"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              sx={{ alignSelf: 'center' }}
-            >
-              <GitHubIcon />
             </IconButton>
           </Stack>
         </Box>
