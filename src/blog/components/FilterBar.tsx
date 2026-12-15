@@ -5,6 +5,7 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import RssFeedRoundedIcon from '@mui/icons-material/RssFeedRounded';
+import ColorModeIconDropdown from '@/shared-theme/ColorModeIconDropdown';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
 
@@ -22,12 +23,14 @@ function SearchAndRss({ search, id }: { search?: SearchProps; id: string }) {
       >
         <RssFeedRoundedIcon />
       </IconButton>
+      <ColorModeIconDropdown />
     </>
   );
 }
 
 /**
- * The category chips + search box + RSS button from the template, shared by
+ * The category chips + search box + RSS button from the template (plus the
+ * light/dark toggle, which used to live in the top bar), shared by
  * the home page, category/tag pages, search page and post pages.
  *
  * `active` is the slug of the highlighted category, 'all' for the

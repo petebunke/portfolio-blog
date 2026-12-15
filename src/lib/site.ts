@@ -2,8 +2,8 @@
 
 export const site = {
   name: 'Portfolio Blog',
-  heading: 'Blog',
-  description: 'Stay in the loop with the latest about our products',
+  heading: 'Pete Bunke',
+  description: 'Designer. Developer. Director.',
   /** Your public URL, used for absolute links in the RSS feed. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
 };

@@ -127,7 +127,7 @@ src/
     api/sync/              Webhook Sanity calls on publish
     studio/                Sanity Studio
   blog/                    The MUI template's blog components (now data-driven)
-    components/            AppAppBar, MainContent, Latest, Footer, FilterBar, …
+    components/            MainContent, Latest, Footer, FilterBar, …
     post/                  PostMasthead and PostBody (the post page)
   shared-theme/            The MUI template's theme, unchanged
   lib/
@@ -142,11 +142,10 @@ sanity.config.ts           Studio settings
 
 **Common edits:**
 - **Blog name, tagline and URL:** `src/lib/site.ts`
-- **Top menu links** (Features, Pricing and so on are still the template's placeholders): `src/blog/components/AppAppBar.tsx`
 - **Footer links and newsletter box:** `src/blog/components/Footer.tsx`
 - **Logo:** `src/blog/components/SitemarkIcon.tsx`
 - **Colors and fonts:** `src/shared-theme/themePrimitives.ts`
-- **Dark mode:** dark is the default, and visitors can switch to light with the button in the top bar. To change the default, edit `defaultMode` in `src/shared-theme/AppTheme.tsx` and in `src/app/(site)/layout.tsx`.
+- **Dark mode:** dark is the default, and visitors can switch to light with the button next to the RSS icon. To change the default, edit `defaultMode` in `src/shared-theme/AppTheme.tsx` and in `src/app/(site)/layout.tsx`.
 - **A new field in the Studio** (e.g. "subtitle"): add it in `src/sanity/schemaTypes/post.ts`, add it to the query in `src/lib/sync.ts`, add a column in `src/lib/db.ts`, then show it in a component.
 
 ## Hosting
