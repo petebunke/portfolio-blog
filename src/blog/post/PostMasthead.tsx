@@ -6,9 +6,8 @@ import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import { imageUrl } from '@/lib/format';
 import type { Post } from '@/lib/types';
-import Author from '../components/Author';
 
-/** The top of a post page: category, title, summary, byline and cover image. */
+/** The top of a post page: category, title, summary and cover image. */
 export default function PostMasthead({ post }: { post: Post }) {
   const cover = imageUrl(post.coverImageUrl, 2000);
 
@@ -34,12 +33,6 @@ export default function PostMasthead({ post }: { post: Post }) {
             {post.excerpt}
           </Typography>
         )}
-        <Author
-          authors={post.authors}
-          date={post.publishedAt}
-          readingMinutes={post.readingMinutes}
-          sx={{ justifyContent: 'flex-start', gap: 3, flexWrap: 'wrap' }}
-        />
       </Box>
       {cover && (
         <Box

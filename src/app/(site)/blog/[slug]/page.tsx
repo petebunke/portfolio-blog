@@ -10,6 +10,10 @@ import { getAllPosts, getCategories, getPost } from '@/lib/posts';
 
 const RELATED_COUNT = 4;
 
+// This page is built from the URL (the slug), so a click waits for it instead
+// of showing a loading placeholder. Pages are prebuilt, so the wait is tiny.
+export const instant = false;
+
 export async function generateStaticParams() {
   const posts = await getAllPosts();
   // Next.js needs at least one entry here; unknown slugs show the 404 page.
@@ -66,7 +70,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
       {related.length > 0 && (
         <>
           <Divider sx={{ my: 4 }} />
-          <Latest posts={related} title="Keep reading" />
+          <Latest posts={related} title="Related work" hideAuthors />
         </>
       )}
     </>

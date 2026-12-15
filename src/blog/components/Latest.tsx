@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
 import NavigateNextRoundedIcon from '@mui/icons-material/NavigateNextRounded';
 import type { PostSummary } from '@/lib/types';
+import { formatDate } from '@/lib/format';
 import Author from './Author';
 
 const PAGE_SIZE = 10;
@@ -66,9 +67,12 @@ const TitleLink = styled(NextLink)(({ theme }) => ({
 export default function Latest({
   posts,
   title = 'More posts',
+  hideAuthors = false,
 }: {
   posts: PostSummary[];
   title?: string;
+  /** Show only the date under each post, without author names. */
+  hideAuthors?: boolean;
 }) {
   const [page, setPage] = React.useState(1);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
@@ -112,7 +116,11 @@ export default function Latest({
               <StyledTypography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {post.excerpt}
               </StyledTypography>
-              <Author authors={post.authors} date={post.publishedAt} />
+              {hideAuthors ? (
+                <Typography variant="caption">{formatDate(post.publishedAt)}</Typography>
+              ) : (
+                <Author authors={post.authors} date={post.publishedAt} />
+              )}
             </Box>
           </Grid>
         ))}

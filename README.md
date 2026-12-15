@@ -42,7 +42,7 @@ Open http://localhost:3000.
 | URL | What it is |
 | --- | --- |
 | `/` | Blog home: a card grid (two rows of 2, then a row of 3), then a "More posts" list. Posts are in chronological order, oldest first |
-| `/blog/your-post-slug` | **Post page**: the same category/search/RSS bar as the home page, then the masthead (category, title, summary, authors, date, reading time, cover image), the article, its tags, and "Keep reading" suggestions |
+| `/blog/your-post-slug` | **Post page**: the same category/search/RSS bar as the home page, then the masthead (category, title, summary, cover image), the article, its tags, and "Related work" suggestions |
 | `/category/design` | The home layout filtered to one category (the category chips link here) |
 | `/tag/ux` | The home layout filtered to one tag (tag chips on post pages link here) |
 | `/search?q=…` | Search results. Searching from a post page lands here; on listing pages the search filters as you type |

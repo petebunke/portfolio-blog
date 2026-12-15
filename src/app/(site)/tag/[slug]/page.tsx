@@ -3,6 +3,10 @@ import { notFound } from 'next/navigation';
 import Blog from '@/blog/Blog';
 import { getAllPosts, getCategories, getTags } from '@/lib/posts';
 
+// This page is built from the URL (the slug), so a click waits for it instead
+// of showing a loading placeholder. Pages are prebuilt, so the wait is tiny.
+export const instant = false;
+
 export async function generateStaticParams() {
   const tags = await getTags();
   // Next.js needs at least one entry here; unknown slugs show the 404 page.

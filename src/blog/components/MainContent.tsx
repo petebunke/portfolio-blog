@@ -5,12 +5,12 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
+import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
 import { imageUrl } from '@/lib/format';
 import type { Category, PostSummary } from '@/lib/types';
-import Author from './Author';
 import FilterBar from './FilterBar';
 import type { SearchProps } from './Search';
 
@@ -94,7 +94,15 @@ function PostCard({ post }: { post: PostSummary }) {
             </StyledTypography>
           </div>
         </StyledCardContent>
-        <Author authors={post.authors} date={post.publishedAt} sx={{ padding: '16px' }} />
+        {post.tags.length > 0 && (
+          // Plain labels: the whole card is already a link, so tags can't be
+          // links here. They link to their tag pages on the post page.
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, padding: '16px' }}>
+            {post.tags.map((tag) => (
+              <Chip key={tag.id} size="small" variant="outlined" label={`#${tag.title}`} />
+            ))}
+          </Box>
+        )}
       </StyledCard>
     </CardLink>
   );
