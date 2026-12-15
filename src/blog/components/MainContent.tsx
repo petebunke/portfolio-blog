@@ -62,38 +62,26 @@ const StyledTypography = styled(Typography)({
 
 // --- One card ----------------------------------------------------------------
 
-type CardVariant = 'wide' | 'tall' | 'text';
-
-function PostCard({ post, variant }: { post: PostSummary; variant: CardVariant }) {
+function PostCard({ post }: { post: PostSummary }) {
   const image = imageUrl(post.coverImageUrl, 1200);
-  const showImage = variant !== 'text' && image;
 
   return (
     <CardLink href={`/blog/${post.slug}`}>
       <StyledCard variant="outlined">
-        {showImage && (
+        {image && (
           <CardMedia
             component="img"
             alt={post.coverImageAlt ?? ''}
             image={image}
-            sx={
-              variant === 'wide'
-                ? { aspectRatio: '16 / 9', borderBottom: '1px solid', borderColor: 'divider' }
-                : {
-                    height: { sm: 'auto', md: '50%' },
-                    aspectRatio: { sm: '16 / 9', md: '' },
-                    objectFit: 'cover',
-                  }
-            }
+            sx={{
+              aspectRatio: '16 / 9',
+              objectFit: 'cover',
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+            }}
           />
         )}
-        <StyledCardContent
-          sx={
-            variant === 'text'
-              ? { justifyContent: 'space-between', height: '100%' }
-              : undefined
-          }
-        >
+        <StyledCardContent>
           <div>
             <Typography gutterBottom variant="caption" component="div">
               {post.category?.title}
@@ -114,42 +102,13 @@ function PostCard({ post, variant }: { post: PostSummary; variant: CardVariant }
 
 // --- The grid ----------------------------------------------------------------
 
-/**
- * With 6+ posts this is the template's layout (2 wide cards, then 3 columns
- * where the middle column stacks two text-only cards). With fewer posts it
- * falls back to a simple grid.
- */
+/** A row of 2 cards, then rows of 3. */
 function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
-  if (posts.length >= 6) {
-    return (
-      <Grid container spacing={2} columns={12}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <PostCard post={posts[0]} variant="wide" />
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <PostCard post={posts[1]} variant="wide" />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <PostCard post={posts[2]} variant="tall" />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%' }}>
-            <PostCard post={posts[3]} variant="text" />
-            <PostCard post={posts[4]} variant="text" />
-          </Box>
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <PostCard post={posts[5]} variant="tall" />
-        </Grid>
-      </Grid>
-    );
-  }
-
   return (
     <Grid container spacing={2} columns={12}>
       {posts.map((post, index) => (
-        <Grid key={post.id} size={{ xs: 12, md: index < 2 ? 6 : 4 }}>
-          <PostCard post={post} variant="wide" />
+        <Grid key={post.id} size={{ xs: 12, sm: 6, md: index < 2 ? 6 : 4 }}>
+          <PostCard post={post} />
         </Grid>
       ))}
     </Grid>

@@ -5,7 +5,8 @@ import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 
-const FEATURED_COUNT = 6;
+// Cards in the grid: a row of 2, then two rows of 3. Older posts go in "Latest".
+const FEATURED_COUNT = 8;
 
 function matches(post: PostSummary, query: string) {
   const haystack = [
