@@ -1,6 +1,11 @@
-// Read functions the pages use. Results are cached by Next.js and tagged with
-// CONTENT_TAG; /api/sync clears that tag after pulling new content from Sanity,
-// so the site updates without a rebuild.
+// Read functions the pages use.
+//
+// In production, results are cached by Next.js and tagged with CONTENT_TAG;
+// /api/sync clears that tag after pulling new content from Sanity, so the site
+// updates without a rebuild.
+//
+// In development (`npm run dev`) nothing is cached, so every page load reads
+// SQLite fresh and you see your changes as soon as they're synced.
 
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -13,6 +18,8 @@ import {
 
 export const CONTENT_TAG = 'blog-content';
 
+const isDev = process.env.NODE_ENV === 'development';
+
 function cacheContent() {
   cacheTag(CONTENT_TAG);
   // Also refresh at least hourly, in case SQLite was updated outside the site
@@ -20,26 +27,31 @@ function cacheContent() {
   cacheLife('hours');
 }
 
-export async function getAllPosts() {
+async function cachedAllPosts() {
   'use cache';
   cacheContent();
   return readAllPosts();
 }
 
-export async function getPost(slug: string) {
+async function cachedPost(slug: string) {
   'use cache';
   cacheContent();
   return readPostBySlug(slug);
 }
 
-export async function getCategories() {
+async function cachedCategories() {
   'use cache';
   cacheContent();
   return readCategories();
 }
 
-export async function getTags() {
+async function cachedTags() {
   'use cache';
   cacheContent();
   return readTags();
 }
+
+export const getAllPosts = isDev ? async () => readAllPosts() : cachedAllPosts;
+export const getPost = isDev ? async (slug: string) => readPostBySlug(slug) : cachedPost;
+export const getCategories = isDev ? async () => readCategories() : cachedCategories;
+export const getTags = isDev ? async () => readTags() : cachedTags;

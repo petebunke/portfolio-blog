@@ -9,7 +9,7 @@ import { currentYear } from '@/lib/year';
 export default async function NotFound() {
   return (
     <>
-      <InitColorSchemeScript attribute="data-mui-color-scheme" />
+      <InitColorSchemeScript attribute="data-mui-color-scheme" defaultMode="dark" />
       <AppRouterCacheProvider>
         <BlogLayout year={await currentYear()}>
           <NotFoundContent />

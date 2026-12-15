@@ -11,7 +11,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { useColorScheme } from '@mui/material/styles';
 
 export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
-  const { mode, systemMode, setMode } = useColorScheme();
+  const { mode, setMode } = useColorScheme();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -20,7 +20,12 @@ export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
   const handleClose = () => {
     setAnchorEl(null);
   };
-  const handleMode = (targetMode: 'system' | 'light' | 'dark') => () => {
+  // Dark by default; the "System" option was removed. If an older visit saved
+  // "system", switch it to dark.
+  React.useEffect(() => {
+    if (mode === 'system') setMode('dark');
+  }, [mode, setMode]);
+  const handleMode = (targetMode: 'light' | 'dark') => () => {
     setMode(targetMode);
     handleClose();
   };
@@ -40,7 +45,7 @@ export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
       />
     );
   }
-  const resolvedMode = (systemMode || mode) as 'light' | 'dark';
+  const resolvedMode: 'light' | 'dark' = mode === 'light' ? 'light' : 'dark';
   const icon = {
     light: <LightModeIcon />,
     dark: <DarkModeIcon />,
@@ -77,9 +82,6 @@ export default function ColorModeIconDropdown(props: IconButtonOwnProps) {
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        <MenuItem selected={mode === 'system'} onClick={handleMode('system')}>
-          System
-        </MenuItem>
         <MenuItem selected={mode === 'light'} onClick={handleMode('light')}>
           Light
         </MenuItem>

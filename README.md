@@ -17,6 +17,7 @@ A blog built from the [MUI Material "Blog" template](https://mui.com/material-ui
 - **SQLite** is a single database file (`data/blog.db`). The website only reads from this file, so pages stay fast and keep working even if Sanity can't be reached.
 - **The sync** copies everything that's *published* in Sanity into SQLite. It runs:
   - automatically before `npm run dev` and `npm run build`,
+  - automatically **while `npm run dev` is running**: publish in the Studio, wait a second, then reload the page,
   - whenever you publish in the Studio, if you set up the webhook (below),
   - whenever you run `npm run sync`.
 
@@ -80,7 +81,7 @@ Open http://localhost:3000.
    npm run sync
    ```
 
-   Reload the site to see the change.
+   While `npm run dev` is running, it syncs on its own within a second or two of publishing (you'll see `✓ [sanity] Synced…` in the terminal), so you only need to reload the page. Drafts don't sync until you click **Publish**.
 
 > If Sanity has **no** published posts yet, the sync keeps the demo posts instead of emptying your site. Run `npm run sync -- --force` to sync anyway.
 
@@ -145,6 +146,7 @@ sanity.config.ts           Studio settings
 - **Footer links and newsletter box:** `src/blog/components/Footer.tsx`
 - **Logo:** `src/blog/components/SitemarkIcon.tsx`
 - **Colors and fonts:** `src/shared-theme/themePrimitives.ts`
+- **Dark mode:** dark is the default, and visitors can switch to light with the button in the top bar. To change the default, edit `defaultMode` in `src/shared-theme/AppTheme.tsx` and in `src/app/(site)/layout.tsx`.
 - **A new field in the Studio** (e.g. "subtitle"): add it in `src/sanity/schemaTypes/post.ts`, add it to the query in `src/lib/sync.ts`, add a column in `src/lib/db.ts`, then show it in a component.
 
 ## Hosting
