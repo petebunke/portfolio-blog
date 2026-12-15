@@ -13,7 +13,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import TwitterIcon from '@mui/icons-material/X';
+import YouTubeIcon from '@mui/icons-material/YouTube';
 import SitemarkIcon from './SitemarkIcon';
 
 function Copyright({ year }: { year: number }) {
@@ -283,29 +283,35 @@ export default function Footer({ year }: { year: number }) {
             <IconButton
               color="inherit"
               size="small"
-              href="https://github.com/mui"
-              aria-label="GitHub"
+              href="https://www.youtube.com/user/petebunke"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"
               sx={{ alignSelf: 'center' }}
             >
-              <GitHubIcon />
+              <YouTubeIcon />
             </IconButton>
             <IconButton
               color="inherit"
               size="small"
-              href="https://x.com/MaterialUI"
-              aria-label="X"
-              sx={{ alignSelf: 'center' }}
-            >
-              <TwitterIcon />
-            </IconButton>
-            <IconButton
-              color="inherit"
-              size="small"
-              href="https://www.linkedin.com/company/mui/"
+              href="https://lnkd.in/4ND_EJ"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
               sx={{ alignSelf: 'center' }}
             >
               <LinkedInIcon />
+            </IconButton>
+            <IconButton
+              color="inherit"
+              size="small"
+              href="https://github.com/petebunke"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              sx={{ alignSelf: 'center' }}
+            >
+              <GitHubIcon />
             </IconButton>
           </Stack>
         </Box>
