@@ -1,0 +1,78 @@
+// Shapes used throughout the site. These match what is stored in SQLite.
+
+/** A Portable Text block, the rich-text format Sanity uses for post bodies. */
+export type PortableTextBlock = {
+  _type: string;
+  _key: string;
+  [key: string]: unknown;
+};
+
+export type Author = {
+  id: string;
+  name: string;
+  slug: string;
+  avatarUrl: string | null;
+};
+
+export type Category = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+};
+
+export type Tag = {
+  id: string;
+  slug: string;
+  title: string;
+};
+
+/** Everything needed to show a post in a list or card (no body). */
+export type PostSummary = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  coverImageUrl: string | null;
+  coverImageAlt: string | null;
+  category: Category | null;
+  tags: Tag[];
+  authors: Author[];
+  publishedAt: string; // ISO date string
+  featured: boolean;
+  readingMinutes: number;
+};
+
+export type Post = PostSummary & {
+  body: PortableTextBlock[];
+};
+
+/**
+ * A full copy of the blog's content. Both the demo seed and the Sanity sync
+ * produce one of these, and it gets written to SQLite in one go.
+ */
+export type ContentSnapshot = {
+  categories: (Omit<Category, 'description'> & {
+    description?: string | null;
+    sortOrder?: number | null;
+  })[];
+  tags: Tag[];
+  authors: (Omit<Author, 'slug' | 'avatarUrl'> & {
+    slug?: string | null;
+    avatarUrl?: string | null;
+  })[];
+  posts: {
+    id: string;
+    slug: string;
+    title: string;
+    excerpt?: string | null;
+    coverImageUrl?: string | null;
+    coverImageAlt?: string | null;
+    categoryId?: string | null;
+    tagIds?: string[] | null;
+    authorIds?: string[] | null;
+    publishedAt: string;
+    featured?: boolean | null;
+    body?: PortableTextBlock[] | null;
+  }[];
+};

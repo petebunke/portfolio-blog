@@ -1,0 +1,37 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import Blog from '@/blog/Blog';
+import { getAllPosts, getCategories } from '@/lib/posts';
+
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  // Next.js needs at least one entry here; unknown slugs show the 404 page.
+  return categories.length > 0
+    ? categories.map((c) => ({ slug: c.slug }))
+    : [{ slug: '__none__' }];
+}
+
+export async function generateMetadata({ params }: PageProps<'/category/[slug]'>): Promise<Metadata> {
+  const { slug } = await params;
+  const category = (await getCategories()).find((c) => c.slug === slug);
+  return category
+    ? { title: category.title, description: category.description ?? undefined }
+    : {};
+}
+
+export default async function CategoryPage({ params }: PageProps<'/category/[slug]'>) {
+  const { slug } = await params;
+  const [posts, categories] = await Promise.all([getAllPosts(), getCategories()]);
+  const category = categories.find((c) => c.slug === slug);
+  if (!category) notFound();
+
+  return (
+    <Blog
+      posts={posts.filter((p) => p.category?.slug === slug)}
+      categories={categories}
+      heading={category.title}
+      description={category.description}
+      activeCategory={slug}
+    />
+  );
+}

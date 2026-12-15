@@ -1,0 +1,82 @@
+'use client';
+
+import * as React from 'react';
+import type { Category, PostSummary } from '@/lib/types';
+import Latest from './components/Latest';
+import MainContent from './components/MainContent';
+
+const FEATURED_COUNT = 6;
+
+function matches(post: PostSummary, query: string) {
+  const haystack = [
+    post.title,
+    post.excerpt,
+    post.category?.title,
+    ...post.tags.map((t) => t.title),
+    ...post.authors.map((a) => a.name),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => haystack.includes(word));
+}
+
+/**
+ * A blog listing: header, category filters, search, the featured card grid
+ * and the "Latest" list. Used by the home, category, tag and search pages.
+ *
+ * Posts marked "featured" in Sanity go into the card grid first; the grid is
+ * then topped up with the newest posts. Everything else is listed in "Latest".
+ */
+export default function Blog({
+  posts,
+  categories,
+  heading,
+  description,
+  activeCategory,
+  initialQuery = '',
+}: {
+  posts: PostSummary[];
+  categories: Category[];
+  heading: string;
+  description?: string | null;
+  activeCategory: string | null;
+  initialQuery?: string;
+}) {
+  const [query, setQuery] = React.useState(initialQuery);
+  // If the ?q= term in the URL changes, start from that new term.
+  const [lastInitial, setLastInitial] = React.useState(initialQuery);
+  if (initialQuery !== lastInitial) {
+    setLastInitial(initialQuery);
+    setQuery(initialQuery);
+  }
+
+  const { featured, latest } = React.useMemo(() => {
+    const filtered = query.trim() ? posts.filter((p) => matches(p, query)) : posts;
+    const ordered = [
+      ...filtered.filter((p) => p.featured),
+      ...filtered.filter((p) => !p.featured),
+    ];
+    const grid = ordered.slice(0, FEATURED_COUNT);
+    const inGrid = new Set(grid.map((p) => p.id));
+    return { featured: grid, latest: filtered.filter((p) => !inGrid.has(p.id)) };
+  }, [posts, query]);
+
+  return (
+    <>
+      <MainContent
+        heading={heading}
+        description={description}
+        categories={categories}
+        activeCategory={activeCategory}
+        search={{ value: query, onChange: setQuery }}
+        posts={featured}
+        emptyMessage={query.trim() ? `No posts match “${query.trim()}”.` : undefined}
+      />
+      <Latest posts={latest} />
+    </>
+  );
+}

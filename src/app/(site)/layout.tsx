@@ -1,0 +1,16 @@
+import '@fontsource-variable/inter';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
+import BlogLayout from '@/blog/BlogLayout';
+import { currentYear } from '@/lib/year';
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <InitColorSchemeScript attribute="data-mui-color-scheme" />
+      <AppRouterCacheProvider>
+        <BlogLayout year={await currentYear()}>{children}</BlogLayout>
+      </AppRouterCacheProvider>
+    </>
+  );
+}

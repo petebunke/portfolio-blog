@@ -1,0 +1,160 @@
+# Portfolio Blog
+
+A blog built from the [MUI Material "Blog" template](https://mui.com/material-ui/getting-started/templates/blog/) (v9.6.0). You write posts in **Sanity Studio**, and the site reads them from a local **SQLite** database.
+
+## How the pieces fit together
+
+```
+ You write here               Copied into                 Visitors see
+┌───────────────────┐  sync  ┌────────────────────┐ read ┌──────────────────────┐
+│ Sanity Studio     │ ─────▶ │ SQLite             │ ───▶ │ Next.js website      │
+│ localhost:3000/   │        │ data/blog.db       │      │ (MUI blog template)  │
+│ studio            │        │                    │      │                      │
+└───────────────────┘        └────────────────────┘      └──────────────────────┘
+```
+
+- **Sanity** is the content editor (the CMS). Your posts, images, categories, tags and authors live in Sanity's cloud. Its editing app, Sanity Studio, runs inside this site at `/studio`.
+- **SQLite** is a single database file (`data/blog.db`). The website only reads from this file, so pages stay fast and keep working even if Sanity can't be reached.
+- **The sync** copies everything that's *published* in Sanity into SQLite. It runs:
+  - automatically before `npm run dev` and `npm run build`,
+  - whenever you publish in the Studio, if you set up the webhook (below),
+  - whenever you run `npm run sync`.
+
+Until you connect Sanity, SQLite holds the template's demo posts, so the site works right away.
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 20.9 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Pages
+
+| URL | What it is |
+| --- | --- |
+| `/` | Blog home: the template's featured card grid, then the "Latest" list |
+| `/blog/your-post-slug` | **Post page**: the same category/search/RSS bar as the home page, then the masthead (category, title, summary, authors, date, reading time, cover image), the article, its tags, and "Keep reading" suggestions |
+| `/category/design` | The home layout filtered to one category (the category chips link here) |
+| `/tag/ux` | The home layout filtered to one tag (tag chips on post pages link here) |
+| `/search?q=…` | Search results. Searching from a post page lands here; on listing pages the search filters as you type |
+| `/rss.xml` | RSS feed (the RSS button) |
+| `/studio` | Sanity Studio, where you write posts |
+
+**Featured posts:** posts with **Featured** switched on in Sanity fill the card grid at the top first. The grid is topped up with the newest posts, and everything else goes in "Latest".
+
+## Connecting Sanity
+
+1. **Create a Sanity project.** In this folder, run:
+
+   ```bash
+   npx sanity@latest init --env .env.local
+   ```
+
+   Log in or sign up, choose **Create new project**, and use the `production` dataset. This writes your project ID into `.env.local`. If it offers to add files or install packages, say no: everything is already set up.
+
+2. **Allow the Studio to talk to Sanity.** Go to [sanity.io/manage](https://www.sanity.io/manage) → your project → **API** → **CORS origins**, and add `http://localhost:3000` with **Allow credentials** ticked. Later, add your live site's address the same way.
+
+3. **Optional: start with the demo posts.** On the same **API** page, create a token with **Editor** permissions and paste it into `.env.local`:
+
+   ```
+   SANITY_API_WRITE_TOKEN=sk...
+   ```
+
+   Then copy the demo posts, with their images, into Sanity:
+
+   ```bash
+   npm run sanity:import-demo
+   ```
+
+4. **Restart `npm run dev`** and open http://localhost:3000/studio. Edit or write a post and click **Publish**, then run:
+
+   ```bash
+   npm run sync
+   ```
+
+   Reload the site to see the change.
+
+> If Sanity has **no** published posts yet, the sync keeps the demo posts instead of emptying your site. Run `npm run sync -- --force` to sync anyway.
+
+See `.env.example` for every setting.
+
+### Publish without running a command (webhook)
+
+Once the site is online, Sanity can tell it to sync every time you publish:
+
+1. Put a long random string in your server's environment as `SANITY_WEBHOOK_SECRET`.
+2. In [sanity.io/manage](https://www.sanity.io/manage) → **API** → **Webhooks** → **Create webhook**:
+   - **URL:** `https://your-site.com/api/sync`
+   - **Dataset:** `production`
+   - **Trigger on:** Create, Update, Delete
+   - **HTTP method:** POST
+   - **Secret:** the same string as `SANITY_WEBHOOK_SECRET`
+
+Your site then updates within a few seconds of each publish.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Run the site locally at http://localhost:3000 |
+| `npm run build` | Sync, then build the site for production |
+| `npm start` | Run the production build |
+| `npm run sync` | Copy published content from Sanity into SQLite |
+| `npm run db:seed` | Reset SQLite to the demo posts |
+| `npm run sanity:import-demo` | Copy the demo posts into Sanity |
+
+## Where things are
+
+```
+src/
+  app/                     Pages (Next.js "App Router": one folder per URL)
+    (site)/                Everything that uses the blog design
+      page.tsx             Home
+      blog/[slug]/         Post page
+      category/[slug]/     Category page
+      tag/[slug]/          Tag page
+      search/              Search page
+    rss.xml/               RSS feed
+    api/sync/              Webhook Sanity calls on publish
+    studio/                Sanity Studio
+  blog/                    The MUI template's blog components (now data-driven)
+    components/            AppAppBar, MainContent, Latest, Footer, FilterBar, …
+    post/                  PostMasthead and PostBody (the post page)
+  shared-theme/            The MUI template's theme, unchanged
+  lib/
+    site.ts                Blog name, tagline and URL: edit these
+    db.ts                  SQLite tables, reading and writing
+    sync.ts                Sanity → SQLite sync
+    seed-data.ts           Demo posts
+  sanity/schemaTypes/      Fields you see in the Studio (post, category, tag, author)
+scripts/                   The command-line scripts above
+sanity.config.ts           Studio settings
+```
+
+**Common edits:**
+- **Blog name, tagline and URL:** `src/lib/site.ts`
+- **Top menu links** (Features, Pricing and so on are still the template's placeholders): `src/blog/components/AppAppBar.tsx`
+- **Footer links and newsletter box:** `src/blog/components/Footer.tsx`
+- **Logo:** `src/blog/components/SitemarkIcon.tsx`
+- **Colors and fonts:** `src/shared-theme/themePrimitives.ts`
+- **A new field in the Studio** (e.g. "subtitle"): add it in `src/sanity/schemaTypes/post.ts`, add it to the query in `src/lib/sync.ts`, add a column in `src/lib/db.ts`, then show it in a component.
+
+## Hosting
+
+The site writes to the SQLite file when it syncs, so it needs a host with a **persistent disk**: a small VPS, [Render](https://render.com) or [Railway](https://railway.app) with a volume, or [Fly.io](https://fly.io). Point `SQLITE_PATH` at the disk.
+
+On hosts without a persistent disk, such as Vercel or Netlify, the sync still runs at build time, so you'd trigger a redeploy after publishing (Sanity webhooks can call a "deploy hook" URL). The `/api/sync` webhook won't work there.
+
+## Notes
+
+- Built on Next.js 16 with Cache Components. Pages are prebuilt and cached; a sync through `/api/sync` refreshes them, and they also refresh on their own at least hourly.
+- Posts only show once their **Published at** date has passed, and only after the next sync.
+- The template lists `markdown-to-jsx` as a dependency, but the blog template doesn't use it. Post bodies use Sanity's rich text instead, so it isn't installed.
