@@ -33,8 +33,8 @@ const customShadows: Shadows = [...defaultTheme.shadows];
 
 // Headings use Greycliff CF (h1-h3 bold, h4-h6 demi bold) (from Adobe Fonts, loaded in src/app/layout.tsx).
 export const headingFont = '"greycliff-cf", sans-serif';
-// Body text, navigation and tags: Freight Sans Pro (same Adobe Fonts kit).
-export const bodyFont = '"freight-sans-pro", sans-serif';
+// Body text: Lato (installed with npm as @fontsource/lato).
+export const bodyFont = 'Lato, sans-serif';
 
 export const brand = {
   50: 'hsl(210, 100%, 95%)',
@@ -233,10 +233,10 @@ export const getDesignTokens = (mode: PaletteMode) => {
         fontWeight: 500,
       },
       body1: {
-        fontSize: defaultTheme.typography.pxToRem(16),
+        fontSize: defaultTheme.typography.pxToRem(14),
       },
       body2: {
-        fontSize: defaultTheme.typography.pxToRem(16),
+        fontSize: defaultTheme.typography.pxToRem(14),
         fontWeight: 400,
       },
       caption: {
@@ -398,10 +398,10 @@ export const typography = {
     fontWeight: 500,
   },
   body1: {
-    fontSize: defaultTheme.typography.pxToRem(16),
+    fontSize: defaultTheme.typography.pxToRem(14),
   },
   body2: {
-    fontSize: defaultTheme.typography.pxToRem(16),
+    fontSize: defaultTheme.typography.pxToRem(14),
     fontWeight: 400,
   },
   caption: {
