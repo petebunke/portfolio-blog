@@ -6,6 +6,7 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
+import { bodyFont } from '@/shared-theme/themePrimitives';
 import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
@@ -48,7 +49,11 @@ const components: PortableTextComponents = {
           borderColor: 'primary.main',
         }}
       >
-        <Typography variant="h6" component="p" sx={{ fontWeight: 400, fontStyle: 'italic' }}>
+        <Typography
+          variant="h6"
+          component="p"
+          sx={{ fontFamily: bodyFont, fontWeight: 400, fontStyle: 'italic' }}
+        >
           {children}
         </Typography>
       </Box>

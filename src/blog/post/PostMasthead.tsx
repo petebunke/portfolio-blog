@@ -4,6 +4,7 @@ import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
+import { bodyFont } from '@/shared-theme/themePrimitives';
 import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
@@ -35,7 +36,11 @@ export default function PostMasthead({ post }: { post: Post }) {
           {post.title}
         </Typography>
         {post.excerpt && (
-          <Typography variant="h6" component="p" sx={{ color: 'text.secondary', fontWeight: 400 }}>
+          <Typography
+            variant="h6"
+            component="p"
+            sx={{ color: 'text.secondary', fontFamily: bodyFont, fontWeight: 400 }}
+          >
             {post.excerpt}
           </Typography>
         )}

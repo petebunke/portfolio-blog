@@ -31,6 +31,11 @@ const defaultTheme = createTheme();
 
 const customShadows: Shadows = [...defaultTheme.shadows];
 
+// Headings use Greycliff CF (from Adobe Fonts, loaded in src/app/layout.tsx).
+export const headingFont = '"greycliff-cf", sans-serif';
+// Body text.
+export const bodyFont = "'Inter Variable', Inter, sans-serif";
+
 export const brand = {
   50: 'hsl(210, 100%, 95%)',
   100: 'hsl(210, 100%, 92%)',
@@ -186,32 +191,39 @@ export const getDesignTokens = (mode: PaletteMode) => {
     typography: {
       fontFamily: "'Inter Variable', Inter, sans-serif",
       h1: {
+        fontFamily: headingFont,
+        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(48),
-        fontWeight: 600,
         lineHeight: 1.2,
         letterSpacing: -0.5,
       },
       h2: {
+        fontFamily: headingFont,
+        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(36),
-        fontWeight: 600,
         lineHeight: 1.2,
       },
       h3: {
+        fontFamily: headingFont,
+        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(30),
         lineHeight: 1.2,
       },
       h4: {
+        fontFamily: headingFont,
+        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(24),
-        fontWeight: 600,
         lineHeight: 1.5,
       },
       h5: {
+        fontFamily: headingFont,
+        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(20),
-        fontWeight: 600,
       },
       h6: {
+        fontFamily: headingFont,
+        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(18),
-        fontWeight: 600,
       },
       subtitle1: {
         fontSize: defaultTheme.typography.pxToRem(18),
@@ -344,32 +356,39 @@ export const colorSchemes = {
 export const typography = {
   fontFamily: "'Inter Variable', Inter, sans-serif",
   h1: {
+    fontFamily: headingFont,
+    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(48),
-    fontWeight: 600,
     lineHeight: 1.2,
     letterSpacing: -0.5,
   },
   h2: {
+    fontFamily: headingFont,
+    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(36),
-    fontWeight: 600,
     lineHeight: 1.2,
   },
   h3: {
+    fontFamily: headingFont,
+    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(30),
     lineHeight: 1.2,
   },
   h4: {
+    fontFamily: headingFont,
+    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(24),
-    fontWeight: 600,
     lineHeight: 1.5,
   },
   h5: {
+    fontFamily: headingFont,
+    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(20),
-    fontWeight: 600,
   },
   h6: {
+    fontFamily: headingFont,
+    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(18),
-    fontWeight: 600,
   },
   subtitle1: {
     fontSize: defaultTheme.typography.pxToRem(18),
