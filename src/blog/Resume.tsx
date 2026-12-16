@@ -4,20 +4,11 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import type { Profile, WorkExperience } from '@/lib/types';
+import type { Profile } from '@/lib/types';
 
 // Work experience is split into this many columns, filled top to bottom.
 const COLUMNS = 2;
-
-/** Split jobs into columns, filled top to bottom (first half in column 1). */
-function toColumns(jobs: WorkExperience[]) {
-  const perColumn = Math.ceil(jobs.length / COLUMNS);
-  return Array.from({ length: COLUMNS }, (_, i) =>
-    jobs.slice(i * perColumn, (i + 1) * perColumn),
-  ).filter((column) => column.length > 0);
-}
 
 function fileSize(bytes: number | null) {
   return bytes ? `${Math.round(bytes / 1000)} kB ` : '';
@@ -42,25 +33,33 @@ export default function Resume({ profile }: { profile: Profile }) {
             <Typography variant="h2" gutterBottom>
               Work experience
             </Typography>
-            <Grid container spacing={4} columns={12} sx={{ mt: 4 }}>
-              {toColumns(workExperience).map((column, i) => (
-                <Grid key={i} size={{ xs: 12, sm: 6 }}>
-                  <Stack spacing={4}>
-                    {column.map((job, j) => (
-                      <Box key={j} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                        <Typography variant="h6" component="h3">
-                          {job.company}
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                          {job.role}
-                        </Typography>
-                        <Typography variant="caption">{job.dates}</Typography>
-                      </Box>
-                    ))}
-                  </Stack>
-                </Grid>
+            {/* A CSS grid filled column by column, so the order reads top to
+                bottom, while every row shares one height, so items side by
+                side always line up at the top. One column on phones. */}
+            <Box
+              sx={{
+                mt: 4,
+                display: 'grid',
+                gap: 4,
+                gridTemplateColumns: { xs: '1fr', sm: `repeat(${COLUMNS}, 1fr)` },
+                gridTemplateRows: {
+                  sm: `repeat(${Math.ceil(workExperience.length / COLUMNS)}, auto)`,
+                },
+                gridAutoFlow: { sm: 'column' },
+              }}
+            >
+              {workExperience.map((job, i) => (
+                <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Typography variant="h6" component="h3">
+                    {job.company}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                    {job.role}
+                  </Typography>
+                  <Typography variant="caption">{job.dates}</Typography>
+                </Box>
               ))}
-            </Grid>
+            </Box>
           </Grid>
         )}
 
