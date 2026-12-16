@@ -138,12 +138,38 @@ export default function MainContent({
 }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <div>
-        <Typography variant="h1" gutterBottom>
-          {heading}
-        </Typography>
-        {description && <Typography>{description}</Typography>}
-      </div>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          justifyContent: 'space-between',
+          alignItems: { xs: 'flex-start', md: 'flex-end' },
+          gap: 3,
+        }}
+      >
+        <div>
+          <Typography variant="h1" gutterBottom>
+            {heading}
+          </Typography>
+          {description && <Typography>{description}</Typography>}
+        </div>
+        {/* Header illustration, right-aligned above the search box */}
+        <Box
+          component="img"
+          src="/header-illustration.png"
+          alt=""
+          width={732}
+          height={300}
+          sx={{
+            display: 'block',
+            width: { xs: '100%', md: 'auto' },
+            maxWidth: 366,
+            height: 'auto',
+            maxHeight: { md: 150 },
+            flexShrink: 0,
+          }}
+        />
+      </Box>
       <FilterBar categories={categories} active={activeCategory} search={search} />
       {posts.length > 0 ? (
         <FeaturedGrid posts={posts} />

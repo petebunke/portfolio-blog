@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import Box from '@mui/material/Box';
 import CardMedia from '@mui/material/CardMedia';
 
 // How fast a tall screenshot scrolls past on hover, in pixels per second.
@@ -8,9 +9,15 @@ const SPEED = 270;
 // The longest a scroll may take, in seconds.
 const MAX_SECONDS = 8;
 
+const frameSx = {
+  aspectRatio: '16 / 9',
+  borderBottom: '1px solid',
+  borderColor: 'divider',
+} as const;
+
 /**
- * A card image cropped from the top. With `scroll` on, hovering the card
- * scrolls smoothly down to the bottom of the image, and it slides back to the
+ * A card image. With `scroll` on, it's shown from the top, and hovering the
+ * card scrolls smoothly down to the bottom of the image; it slides back to the
  * top when the mouse leaves. Meant for tall, full-page website screenshots.
  */
 export default function ScrollingCover({
@@ -25,45 +32,57 @@ export default function ScrollingCover({
   // Seconds needed to scroll the whole image, measured once it has loaded.
   const [duration, setDuration] = useState(3);
 
-  const measure = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!scroll || !img || !img.complete || !img.naturalWidth) return;
-      const shownHeight = (img.clientWidth * img.naturalHeight) / img.naturalWidth;
-      const distance = Math.max(0, shownHeight - img.clientHeight);
-      setDuration(Math.min(MAX_SECONDS, Math.max(1, distance / SPEED)));
-    },
-    [scroll],
-  );
+  // Measure when the image loads, or right away if the browser already had it
+  // (then the load event can fire before the page is interactive).
+  const measure = useCallback((img: HTMLImageElement | null) => {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const frame = img.parentElement;
+    if (!frame) return;
+    const distance = Math.max(0, img.offsetHeight - frame.clientHeight);
+    setDuration(Math.min(MAX_SECONDS, Math.max(1, distance / SPEED)));
+  }, []);
+
+  if (!scroll) {
+    return (
+      <CardMedia component="img" alt={alt} image={src} sx={{ ...frameSx, objectFit: 'cover' }} />
+    );
+  }
 
   return (
-    <CardMedia
-      component="img"
-      alt={alt}
-      image={src}
-      // Measure when the image loads, or right away if the browser already
-      // had it (then the load event can fire before the page is interactive).
-      ref={measure}
-      onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => measure(e.currentTarget)}
-      sx={{
-        aspectRatio: '16 / 9',
-        objectFit: 'cover',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        ...(scroll && {
+    <Box sx={{ ...frameSx, position: 'relative', overflow: 'hidden' }}>
+      <Box
+        component="img"
+        alt={alt}
+        src={src}
+        ref={measure}
+        onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => measure(e.currentTarget)}
+        sx={{
+          // Full width, natural height, pinned to the top of the frame.
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: '100%',
+          height: 'auto',
+          // An image that isn't taller than the frame still fills it.
+          minHeight: '100%',
+          objectFit: 'cover',
           objectPosition: 'top',
+          display: 'block',
           // Going back up when the mouse leaves is quick.
-          transition: 'object-position 0.6s ease',
-          // The whole card is the hover target, not just the image.
+          transition: 'top 0.6s ease, transform 0.6s ease',
+          // On hover, line the image's bottom up with the frame's bottom:
+          // move it down by the frame's height, then up by its own height.
           '.MuiCard-root:hover &': {
-            objectPosition: 'bottom',
-            transition: `object-position ${duration}s ease-in-out`,
+            top: '100%',
+            transform: 'translateY(-100%)',
+            transition: `top ${duration}s ease-in-out, transform ${duration}s ease-in-out`,
           },
           '@media (prefers-reduced-motion: reduce)': {
             transition: 'none',
             '.MuiCard-root:hover &': { transition: 'none' },
           },
-        }),
-      }}
-    />
+        }}
+      />
+    </Box>
   );
 }
