@@ -1,9 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ViewTransition } from 'react';
 import type { Category, PostSummary } from '@/lib/types';
-import { enterClass, onCategoryNav } from './categoryTransition';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 
@@ -42,6 +40,7 @@ export default function Blog({
   description,
   activeCategory,
   initialQuery = '',
+  children,
 }: {
   posts: PostSummary[];
   categories: Category[];
@@ -49,6 +48,8 @@ export default function Blog({
   description?: string | null;
   activeCategory: string | null;
   initialQuery?: string;
+  /** Extra content under the list (the résumé on the home page). */
+  children?: React.ReactNode;
 }) {
   const [query, setQuery] = React.useState(initialQuery);
   // If the ?q= term in the URL changes, start from that new term.
@@ -67,23 +68,17 @@ export default function Blog({
   }, [posts, query]);
 
   return (
-    <>
-      <MainContent
-        heading={heading}
-        description={description}
-        categories={categories}
-        activeCategory={activeCategory}
-        search={{ value: query, onChange: setQuery }}
-        posts={featured}
-        emptyMessage={query.trim() ? `No posts match “${query.trim()}”.` : undefined}
-      />
-      <ViewTransition
-        enter={onCategoryNav(enterClass(8))}
-        exit={onCategoryNav('vt-out')}
-        default="none"
-      >
-        <Latest posts={latest} />
-      </ViewTransition>
-    </>
+    <MainContent
+      heading={heading}
+      description={description}
+      categories={categories}
+      activeCategory={activeCategory}
+      search={{ value: query, onChange: setQuery }}
+      posts={featured}
+      emptyMessage={query.trim() ? `No posts match “${query.trim()}”.` : undefined}
+    >
+      <Latest posts={latest} />
+      {children}
+    </MainContent>
   );
 }

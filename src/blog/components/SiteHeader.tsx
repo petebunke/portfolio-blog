@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { site } from '@/lib/site';
+import Reveal from '../Reveal';
 
 /** Name, tagline and illustration at the top of every page. */
 export default function SiteHeader() {
@@ -23,7 +24,7 @@ export default function SiteHeader() {
         gap: 3,
       }}
     >
-      <div>
+      <Reveal>
         <Typography
           variant="h1"
           component={isHome ? 'h1' : 'p'}
@@ -33,23 +34,25 @@ export default function SiteHeader() {
           <NextLink href="/">{site.heading}</NextLink>
         </Typography>
         <Typography>{site.description}</Typography>
-      </div>
+      </Reveal>
       {/* Illustration, right-aligned above the search box */}
-      <Box
-        component="img"
-        src="/header-illustration.webp"
-        alt=""
-        width={1292}
-        height={530}
-        sx={{
-          display: 'block',
-          width: { xs: '100%', md: 'auto' },
-          maxWidth: 366,
-          height: 'auto',
-          maxHeight: { md: 150 },
-          flexShrink: 0,
-        }}
-      />
+      <Reveal sx={{ flexShrink: 0, width: { xs: '100%', md: 'auto' }, maxWidth: 366 }}>
+        <Box
+          component="img"
+          src="/header-illustration.webp"
+          alt=""
+          width={1292}
+          height={530}
+          sx={{
+            display: 'block',
+            width: { xs: '100%', md: 'auto' },
+            maxWidth: 366,
+            height: 'auto',
+            maxHeight: { md: 150 },
+            flexShrink: 0,
+          }}
+        />
+      </Reveal>
     </Box>
   );
 }

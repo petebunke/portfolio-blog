@@ -41,9 +41,7 @@ export function Search({ value, onChange, id = 'search' }: SearchProps) {
         placeholder="Search…"
         sx={{ flexGrow: 1 }}
         value={live ? value : draft}
-        onChange={(event) =>
-          live ? onChange(event.target.value) : setDraft(event.target.value)
-        }
+        onChange={(event) => (live ? onChange(event.target.value) : setDraft(event.target.value))}
         startAdornment={
           <InputAdornment position="start" sx={{ color: 'text.primary' }}>
             <SearchRoundedIcon fontSize="small" />

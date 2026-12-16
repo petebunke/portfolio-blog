@@ -9,9 +9,8 @@ export default async function HomePage() {
     getProfile(),
   ]);
   return (
-    <>
-      <Blog posts={posts} categories={categories} activeCategory="all" />
+    <Blog posts={posts} categories={categories} activeCategory="all">
       <Resume profile={profile} />
-    </>
+    </Blog>
   );
 }

@@ -8,6 +8,7 @@ import { gray } from '@/shared-theme/themePrimitives';
 import { CATEGORY_NAV, onCategoryNav } from '../categoryTransition';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
+import Reveal from '../Reveal';
 
 /**
  * One category link. The highlighted pill behind the active one is its own
@@ -78,7 +79,7 @@ export default function FilterBar({
   return (
     <>
       {/* Search on its own row on phones */}
-      <Box
+      <Reveal
         sx={{
           display: { xs: 'flex', sm: 'none' },
           flexDirection: 'row',
@@ -88,8 +89,8 @@ export default function FilterBar({
         }}
       >
         <Search {...search} id="search-mobile" />
-      </Box>
-      <Box
+      </Reveal>
+      <Reveal
         sx={{
           display: 'flex',
           flexDirection: { xs: 'column-reverse', md: 'row' },
@@ -135,7 +136,7 @@ export default function FilterBar({
             </Box>
           </ViewTransition>
         </Box>
-      </Box>
+      </Reveal>
     </>
   );
 }

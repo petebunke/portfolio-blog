@@ -5,6 +5,7 @@ import Container from '@mui/material/Container';
 import CssBaseline from '@mui/material/CssBaseline';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import { categoryTransitionStyles } from './categoryTransition';
+import { revealStyles } from './Reveal';
 import AppTheme from '../shared-theme/AppTheme';
 import Footer from './components/Footer';
 import SiteHeader from './components/SiteHeader';
@@ -21,6 +22,11 @@ export default function BlogLayout({
     <AppTheme>
       <CssBaseline enableColorScheme />
       <GlobalStyles styles={categoryTransitionStyles} />
+      <GlobalStyles styles={revealStyles} />
+      {/* Without JavaScript nothing would fade in, so just show everything. */}
+      <noscript>
+        <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
+      </noscript>
       <Container
         maxWidth="lg"
         component="main"

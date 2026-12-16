@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
 import NavigateNextRoundedIcon from '@mui/icons-material/NavigateNextRounded';
 import type { PostSummary } from '@/lib/types';
+import Reveal from '../Reveal';
 
 const PAGE_SIZE = 10;
 
@@ -86,13 +87,15 @@ export default function Latest({
 
   return (
     <div>
-      <Typography variant="h2" gutterBottom ref={headingRef}>
-        {title}
-      </Typography>
+      <Reveal>
+        <Typography variant="h2" gutterBottom ref={headingRef}>
+          {title}
+        </Typography>
+      </Reveal>
       <Grid container spacing={8} columns={12} sx={{ my: 4 }}>
         {visible.map((post) => (
           <Grid key={post.id} size={{ xs: 12, sm: 6 }}>
-            <Box
+            <Reveal
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -110,7 +113,7 @@ export default function Latest({
               <StyledTypography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
                 {post.excerpt}
               </StyledTypography>
-            </Box>
+            </Reveal>
           </Grid>
         ))}
       </Grid>

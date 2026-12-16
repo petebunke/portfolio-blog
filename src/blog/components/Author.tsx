@@ -57,9 +57,7 @@ export default function Author({
             ))}
           </AvatarGroup>
         )}
-        <Typography variant="caption">
-          {authors.map((author) => author.name).join(', ')}
-        </Typography>
+        <Typography variant="caption">{authors.map((author) => author.name).join(', ')}</Typography>
       </Box>
       <Typography variant="caption" sx={{ whiteSpace: 'nowrap' }}>
         {formatDate(date)}

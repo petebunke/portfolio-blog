@@ -1,13 +1,12 @@
 'use client';
 
-import { ViewTransition } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import type { Profile } from '@/lib/types';
-import { enterClass, onCategoryNav } from './categoryTransition';
+import Reveal from './Reveal';
 
 // Work experience is laid out in this many columns, filled left to right.
 const COLUMNS = 2;
@@ -29,7 +28,7 @@ export default function Resume({ profile }: { profile: Profile }) {
 
   // Shown under "Summary of qualifications" (or on its own if that's empty).
   const downloadButton = resume && (
-    <Box sx={{ mt: strengths.length > 0 ? 4 : 0 }}>
+    <Reveal sx={{ mt: strengths.length > 0 ? 4 : 0 }}>
       <Button
         variant="outlined"
         // ?dl= makes Sanity's file server send it as a download.
@@ -38,126 +37,121 @@ export default function Resume({ profile }: { profile: Profile }) {
       >
         Download Résumé ({fileSize(resume.size)}PDF)
       </Button>
-    </Box>
+    </Reveal>
   );
 
   return (
-    // Fades along with the cards when switching category (it's only on the home page).
-    <ViewTransition
-      enter={onCategoryNav(enterClass(9))}
-      exit={onCategoryNav('vt-out')}
-      default="none"
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-        <Divider />
-        <Grid component="section" container spacing={{ xs: 6, md: 8 }} columns={12}>
-          {workExperience.length > 0 && (
-            <Grid size={{ xs: 12, md: hasEducation ? 6 : 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+      <Divider />
+      <Grid component="section" container spacing={{ xs: 6, md: 8 }} columns={12}>
+        {workExperience.length > 0 && (
+          <Grid size={{ xs: 12, md: hasEducation ? 6 : 12 }}>
+            <Reveal>
               <Typography variant="h2" gutterBottom>
                 Work experience
               </Typography>
-              {/* A CSS grid filled left to right, row by row; items side by side
+            </Reveal>
+            {/* A CSS grid filled left to right, row by row; items side by side
                 always line up at the top. One column on phones. */}
-              <Box
-                sx={{
-                  mt: 4,
-                  display: 'grid',
-                  gap: 4,
-                  gridTemplateColumns: { xs: '1fr', sm: `repeat(${COLUMNS}, 1fr)` },
-                }}
-              >
-                {workExperience.map((job, i) => (
-                  <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <Typography variant="h6" component="h3">
-                      {job.company}
-                    </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      {job.role}
-                    </Typography>
-                    <Typography variant="caption">{job.dates}</Typography>
-                  </Box>
-                ))}
-              </Box>
-            </Grid>
-          )}
-
-          {hasEducation && (
-            <Grid
-              size={{ xs: 12, md: workExperience.length > 0 ? 6 : 12 }}
-              // Space between the sections in this column.
-              sx={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+            <Box
+              sx={{
+                mt: 4,
+                display: 'grid',
+                gap: 4,
+                gridTemplateColumns: { xs: '1fr', sm: `repeat(${COLUMNS}, 1fr)` },
+              }}
             >
-              {objective && (
-                <Box>
-                  <Typography variant="h2" gutterBottom>
-                    Objective
+              {workExperience.map((job, i) => (
+                <Reveal key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Typography variant="h6" component="h3">
+                    {job.company}
                   </Typography>
-                  <Typography variant="body1" sx={{ mt: 4, color: 'text.secondary' }}>
-                    {objective}
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                    {job.role}
                   </Typography>
-                </Box>
-              )}
+                  <Typography variant="caption">{job.dates}</Typography>
+                </Reveal>
+              ))}
+            </Box>
+          </Grid>
+        )}
 
-              {education && (
-                <Box>
-                  <Typography variant="h2" gutterBottom>
-                    Education
+        {hasEducation && (
+          <Grid
+            size={{ xs: 12, md: workExperience.length > 0 ? 6 : 12 }}
+            // Space between the sections in this column.
+            sx={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+          >
+            {objective && (
+              <Reveal>
+                <Typography variant="h2" gutterBottom>
+                  Objective
+                </Typography>
+                <Typography variant="body1" sx={{ mt: 4, color: 'text.secondary' }}>
+                  {objective}
+                </Typography>
+              </Reveal>
+            )}
+
+            {education && (
+              <Reveal>
+                <Typography variant="h2" gutterBottom>
+                  Education
+                </Typography>
+                <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Typography variant="h6" component="h3">
+                    {education.degree}
                   </Typography>
-                  <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <Typography variant="h6" component="h3">
-                      {education.degree}
+                  {education.schools.map((school) => (
+                    <Typography key={school} variant="body2" sx={{ color: 'text.secondary' }}>
+                      {school}
                     </Typography>
-                    {education.schools.map((school) => (
-                      <Typography key={school} variant="body2" sx={{ color: 'text.secondary' }}>
-                        {school}
-                      </Typography>
-                    ))}
-                    {education.honors && (
-                      <Typography variant="caption" sx={{ mt: 1 }}>
-                        {education.honors}
-                      </Typography>
-                    )}
-                  </Box>
+                  ))}
+                  {education.honors && (
+                    <Typography variant="caption" sx={{ mt: 1 }}>
+                      {education.honors}
+                    </Typography>
+                  )}
                 </Box>
-              )}
+              </Reveal>
+            )}
 
-              {strengths.length > 0 && (
-                <Box>
-                  <Typography variant="h2" gutterBottom>
-                    Summary of qualifications
-                  </Typography>
-                  <Box
-                    component="ul"
-                    sx={{
-                      mt: 4,
-                      mb: 0,
-                      p: 0,
-                      listStyle: 'none',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 1,
-                    }}
-                  >
-                    {strengths.map((strength) => (
-                      <Typography
-                        key={strength}
-                        component="li"
-                        variant="body2"
-                        sx={{ color: 'text.secondary' }}
-                      >
-                        {strength}
-                      </Typography>
-                    ))}
-                  </Box>
-                  {downloadButton}
+            {strengths.length > 0 && (
+              <Reveal>
+                <Typography variant="h2" gutterBottom>
+                  Summary of qualifications
+                </Typography>
+                <Box
+                  component="ul"
+                  sx={{
+                    mt: 4,
+                    mb: 0,
+                    p: 0,
+                    listStyle: 'none',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                  }}
+                >
+                  {strengths.map((strength) => (
+                    <Typography
+                      key={strength}
+                      component="li"
+                      variant="body2"
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      {strength}
+                    </Typography>
+                  ))}
                 </Box>
-              )}
+                {downloadButton}
+              </Reveal>
+            )}
 
-              {strengths.length === 0 && downloadButton}
-            </Grid>
-          )}
-        </Grid>
-      </div>
-    </ViewTransition>
+            {strengths.length === 0 && downloadButton}
+          </Grid>
+        )}
+      </Grid>
+    </div>
   );
 }

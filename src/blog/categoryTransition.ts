@@ -14,10 +14,6 @@ export function onCategoryNav(className: string) {
   return { [CATEGORY_NAV]: className, default: 'none' };
 }
 
-// Cards fade in one after another, this far apart.
-const STAGGER_MS = 45;
-const STAGGERED = 10;
-
 const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 // The category row: quick, decisive, settles softly.
 const ROW_MS = '380ms';
@@ -58,18 +54,22 @@ export const categoryTransitionStyles = {
   },
   '::view-transition-image-pair(.vt-card-move)': { animationName: 'vt-soft-blur' },
 
-  // Everything leaving fades out quickly, sinking slightly.
-  '::view-transition-old(.vt-out)': {
+  // The list below the filters (and the category title): the old one fades
+  // out quickly, sinking slightly; the new one rises into place and comes
+  // into focus. Both move with the row, so nothing jumps.
+  '::view-transition-group(.vt-listing), ::view-transition-group(.vt-heading)': {
+    animationDuration: ROW_MS,
+    animationTimingFunction: rowEase,
+  },
+  '::view-transition-old(.vt-listing), ::view-transition-old(.vt-heading)': {
     animation: `200ms ease-in both vt-fade-out`,
   },
-
-  // Everything arriving rises into place and comes into focus.
-  ...Object.fromEntries(
-    Array.from({ length: STAGGERED }, (_, i) => [
-      `::view-transition-new(.vt-in-${i})`,
-      { animation: `450ms ${ease} ${150 + i * STAGGER_MS}ms both vt-fade-in` },
-    ]),
-  ),
+  '::view-transition-new(.vt-listing)': {
+    animation: `500ms ${ease} 140ms both vt-fade-in`,
+  },
+  '::view-transition-new(.vt-heading)': {
+    animation: `450ms ${ease} 80ms both vt-fade-in`,
+  },
 
   '@keyframes vt-fade-out': {
     to: { opacity: 0, transform: 'scale(0.98) translateY(6px)', filter: 'blur(4px)' },
@@ -88,11 +88,6 @@ export const categoryTransitionStyles = {
     },
   },
 };
-
-/** Class for the nth item arriving (later items wait a little longer). */
-export function enterClass(index: number) {
-  return `vt-in-${Math.min(index, STAGGERED - 1)}`;
-}
 
 /** A safe view-transition name for a post's card. */
 export function cardName(postId: string) {
