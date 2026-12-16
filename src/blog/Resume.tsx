@@ -8,9 +8,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Profile, WorkExperience } from '@/lib/types';
 
-const COLUMNS = 3;
+// Work experience is split into this many columns, filled top to bottom.
+const COLUMNS = 2;
 
-/** Split jobs into columns, filled top to bottom: first third in column 1, etc. */
+/** Split jobs into columns, filled top to bottom (first half in column 1). */
 function toColumns(jobs: WorkExperience[]) {
   const perColumn = Math.ceil(jobs.length / COLUMNS);
   return Array.from({ length: COLUMNS }, (_, i) =>
@@ -23,8 +24,9 @@ function fileSize(bytes: number | null) {
 }
 
 /**
- * One row: "Work experience" in three columns (filled top to bottom), then
- * "Education" as a fourth column. Styled like "Related work".
+ * One row split in half, lined up with the two "Related work" columns above:
+ * "Work experience" on the left (in two columns, filled top to bottom) and
+ * "Education" on the right.
  */
 export default function Resume({ profile }: { profile: Profile }) {
   const { workExperience, education, resume } = profile;
@@ -34,15 +36,15 @@ export default function Resume({ profile }: { profile: Profile }) {
   return (
     <>
       <Divider />
-      <Grid component="section" container spacing={{ xs: 6, lg: 4 }} columns={12}>
+      <Grid component="section" container spacing={{ xs: 6, md: 8 }} columns={12}>
         {workExperience.length > 0 && (
-          <Grid size={{ xs: 12, lg: hasEducation ? 9 : 12 }}>
+          <Grid size={{ xs: 12, md: hasEducation ? 6 : 12 }}>
             <Typography variant="h2" gutterBottom>
               Work experience
             </Typography>
             <Grid container spacing={4} columns={12} sx={{ mt: 4 }}>
               {toColumns(workExperience).map((column, i) => (
-                <Grid key={i} size={{ xs: 12, sm: 4 }}>
+                <Grid key={i} size={{ xs: 12, sm: 6 }}>
                   <Stack spacing={4}>
                     {column.map((job, j) => (
                       <Box key={j} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -63,12 +65,11 @@ export default function Resume({ profile }: { profile: Profile }) {
         )}
 
         {hasEducation && (
-          <Grid size={{ xs: 12, lg: workExperience.length > 0 ? 3 : 12 }}>
+          <Grid size={{ xs: 12, md: workExperience.length > 0 ? 6 : 12 }}>
             <Typography variant="h2" gutterBottom>
               Education
             </Typography>
-            {/* Fourth column on wide screens; below Work experience otherwise. */}
-            <Box sx={{ mt: 4, maxWidth: 420 }}>
+            <Box sx={{ mt: 4 }}>
               {education && (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                   <Typography variant="h6" component="h3">
@@ -91,7 +92,6 @@ export default function Resume({ profile }: { profile: Profile }) {
                   variant="outlined"
                   // ?dl= makes Sanity's file server send it as a download.
                   href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
-                  fullWidth
                   sx={{ mt: education ? 4 : 0, whiteSpace: 'nowrap' }}
                 >
                   Download Résumé ({fileSize(resume.size)}PDF)
