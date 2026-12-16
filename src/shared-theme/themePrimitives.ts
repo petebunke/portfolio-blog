@@ -32,10 +32,11 @@ const defaultTheme = createTheme();
 const customShadows: Shadows = [...defaultTheme.shadows];
 
 // The site name and main headings (h1, h2) use Greycliff CF extra bold, from
-// Adobe Fonts (loaded in src/app/layout.tsx). Everything else is Outfit.
+// Adobe Fonts (loaded in src/app/layout.tsx). Everything else is Proxima Nova
+// (same Adobe Fonts kit).
 export const headingFont = '"greycliff-cf", sans-serif';
 // Body text.
-export const bodyFont = "'Outfit Variable', Outfit, sans-serif";
+export const bodyFont = '"proxima-nova", sans-serif';
 
 export const brand = {
   50: 'hsl(210, 100%, 95%)',
@@ -190,7 +191,7 @@ export const getDesignTokens = (mode: PaletteMode) => {
       },
     },
     typography: {
-      fontFamily: "'Outfit Variable', Outfit, sans-serif",
+      fontFamily: '"proxima-nova", sans-serif',
       h1: {
         fontFamily: headingFont,
         fontWeight: 800,
@@ -350,7 +351,7 @@ export const colorSchemes = {
 };
 
 export const typography = {
-  fontFamily: "'Outfit Variable', Outfit, sans-serif",
+  fontFamily: '"proxima-nova", sans-serif',
   h1: {
     fontFamily: headingFont,
     fontWeight: 800,
