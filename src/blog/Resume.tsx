@@ -79,8 +79,6 @@ export default function Resume({ profile }: { profile: Profile }) {
                   )}
                 </Box>
               )}
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
               {resume && (
                 <Button
                   variant="outlined"
@@ -88,7 +86,7 @@ export default function Resume({ profile }: { profile: Profile }) {
                   // ?dl= makes Sanity's file server send it as a download.
                   href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
                   startIcon={<DownloadRoundedIcon />}
-                  sx={{ width: { xs: '100%', sm: 'auto' } }}
+                  sx={{ mt: education ? 4 : 0, width: { xs: '100%', sm: 'auto' } }}
                 >
                   Download Résumé ({fileSize(resume.size)}PDF)
                 </Button>

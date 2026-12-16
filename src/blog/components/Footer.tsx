@@ -7,11 +7,17 @@ import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 
 const socialLinks = [
+  {
+    label: 'Email',
+    href: 'mailto:petebunke@gmail.com?subject=PeteBunke.com%20Inquiry',
+    icon: <EmailRoundedIcon />,
+  },
   { label: 'GitHub', href: 'https://github.com/petebunke', icon: <GitHubIcon /> },
   { label: 'YouTube', href: 'https://www.youtube.com/user/petebunke', icon: <YouTubeIcon /> },
   { label: 'LinkedIn', href: 'https://lnkd.in/4ND_EJ', icon: <LinkedInIcon /> },
@@ -43,8 +49,10 @@ export default function Footer({ year }: { year: number }) {
                 color="inherit"
                 size="small"
                 href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                // Email opens the mail app; the other links open in a new tab.
+                {...(link.href.startsWith('mailto:')
+                  ? {}
+                  : { target: '_blank', rel: 'noopener noreferrer' })}
                 aria-label={link.label}
               >
                 {link.icon}
