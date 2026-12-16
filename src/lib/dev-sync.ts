@@ -4,7 +4,7 @@
 
 import { syncFromSanity, getSanityClient } from './sync';
 
-const WATCHED_TYPES = ['post', 'category', 'tag', 'author'];
+const WATCHED_TYPES = ['post', 'category', 'tag', 'author', 'profile'];
 
 declare global {
   var __devSyncStarted: boolean | undefined;

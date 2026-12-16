@@ -47,6 +47,26 @@ export type Post = PostSummary & {
   body: PortableTextBlock[];
 };
 
+export type WorkExperience = {
+  company: string;
+  role: string;
+  dates: string;
+};
+
+export type Education = {
+  degree: string;
+  schools: string[];
+  honors: string | null;
+};
+
+/** The résumé sections shown under the blog on the home page. */
+export type Profile = {
+  workExperience: WorkExperience[];
+  education: Education | null;
+  /** The uploaded résumé PDF, if any. */
+  resume: { url: string; size: number | null; filename: string | null } | null;
+};
+
 /**
  * A full copy of the blog's content. Both the demo seed and the Sanity sync
  * produce one of these, and it gets written to SQLite in one go.
@@ -61,6 +81,8 @@ export type ContentSnapshot = {
     slug?: string | null;
     avatarUrl?: string | null;
   })[];
+  /** null = no Résumé document in Sanity yet; the built-in defaults are used. */
+  profile?: Profile | null;
   posts: {
     id: string;
     slug: string;

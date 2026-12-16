@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { defaultProfile } from './profile-defaults';
 import type {
   Author,
   Category,
@@ -19,6 +20,7 @@ import type {
   PortableTextBlock,
   Post,
   PostSummary,
+  Profile,
   Tag,
 } from './types';
 
@@ -216,6 +218,18 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
         .forEach((id) => insertPostTag.run(p.id, id));
     }
 
+    // The résumé sections are stored as one JSON value.
+    if (snapshot.profile) {
+      conn
+        .prepare(
+          `INSERT INTO meta (key, value) VALUES ('profile', ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        )
+        .run(JSON.stringify(snapshot.profile));
+    } else {
+      conn.prepare("DELETE FROM meta WHERE key = 'profile'").run();
+    }
+
     conn
       .prepare(
         `INSERT INTO meta (key, value) VALUES ('source', ?), ('updated_at', ?)
@@ -369,4 +383,10 @@ export function readCategories(): Category[] {
 
 export function readTags(): Tag[] {
   return getDb().prepare('SELECT id, slug, title FROM tags ORDER BY title').all() as Tag[];
+}
+
+/** Work experience, education and résumé PDF (defaults until set in Sanity). */
+export function readProfile(): Profile {
+  const json = getMeta('profile');
+  return json ? (JSON.parse(json) as Profile) : defaultProfile;
 }

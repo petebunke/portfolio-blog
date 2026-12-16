@@ -1,0 +1,79 @@
+import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defaultProfile } from '../../lib/profile-defaults';
+
+/**
+ * A single "Résumé" document: work experience, education and the résumé PDF,
+ * shown under the blog on the home page. Open it from "Résumé" at the top of
+ * the Studio's content list.
+ */
+export const profile = defineType({
+  name: 'profile',
+  title: 'Résumé',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'workExperience',
+      title: 'Work experience',
+      type: 'array',
+      description:
+        'Shown in three columns, filled top to bottom (the first third in column 1, and so on). Drag to reorder.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'job',
+          fields: [
+            defineField({ name: 'company', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'role', title: 'Role', type: 'string' }),
+            defineField({
+              name: 'dates',
+              type: 'string',
+              description: 'e.g. January 2025 - June 2026',
+            }),
+          ],
+          preview: {
+            select: { title: 'company', role: 'role', dates: 'dates' },
+            prepare: ({ title, role, dates }) => ({
+              title,
+              subtitle: [role, dates].filter(Boolean).join(' · '),
+            }),
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'education',
+      type: 'object',
+      fields: [
+        defineField({ name: 'degree', type: 'string' }),
+        defineField({
+          name: 'schools',
+          type: 'array',
+          description: 'One line each.',
+          of: [defineArrayMember({ type: 'string' })],
+        }),
+        defineField({ name: 'honors', title: 'Honors / notes', type: 'text', rows: 2 }),
+      ],
+    }),
+    defineField({
+      name: 'resume',
+      title: 'Résumé PDF',
+      type: 'file',
+      description: 'Upload your résumé here. The site shows a "Download Résumé" button for it.',
+      options: { accept: 'application/pdf' },
+    }),
+  ],
+  // Pre-fill a new Résumé document with the content already on the site.
+  initialValue: () => ({
+    workExperience: defaultProfile.workExperience.map((job, i) => ({
+      _type: 'job',
+      _key: `job${i}`,
+      ...job,
+    })),
+    education: {
+      degree: defaultProfile.education?.degree,
+      schools: defaultProfile.education?.schools,
+      honors: defaultProfile.education?.honors,
+    },
+  }),
+  preview: { prepare: () => ({ title: 'Résumé' }) },
+});

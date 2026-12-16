@@ -2,27 +2,21 @@
 
 import * as React from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
-import InputLabel from '@mui/material/InputLabel';
-import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import SitemarkIcon from './SitemarkIcon';
 
-function Copyright({ year }: { year: number }) {
-  return (
-    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-      © Pete Bunke, {year}. All rights reserved.
-    </Typography>
-  );
-}
+const socialLinks = [
+  { label: 'GitHub', href: 'https://github.com/petebunke', icon: <GitHubIcon /> },
+  { label: 'YouTube', href: 'https://www.youtube.com/user/petebunke', icon: <YouTubeIcon /> },
+  { label: 'LinkedIn', href: 'https://lnkd.in/4ND_EJ', icon: <LinkedInIcon /> },
+];
 
 // `year` is passed in from the layout (rendering `new Date()` here would stop
 // Next.js from prerendering the page).
@@ -30,279 +24,36 @@ export default function Footer({ year }: { year: number }) {
   return (
     <React.Fragment>
       <Divider />
-      <Container
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: { xs: 4, sm: 8 },
-          py: { xs: 8, sm: 10 },
-          textAlign: { sm: 'center', md: 'left' },
-        }}
-      >
+      <Container sx={{ py: { xs: 6, sm: 8 } }}>
         <Box
           sx={{
             display: 'flex',
             flexDirection: { xs: 'column', sm: 'row' },
-            width: '100%',
+            gap: 3,
             justifyContent: 'space-between',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 4,
-              minWidth: { xs: '100%', sm: '60%' },
-            }}
-          >
-            <Box sx={{ width: { xs: '100%', sm: '60%' } }}>
-              <SitemarkIcon />
-              <Typography
-                variant="body2"
-                gutterBottom
-                sx={{ fontWeight: 600, mt: 2 }}
-              >
-                Join the newsletter
-              </Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-                Subscribe for weekly updates. No spams ever!
-              </Typography>
-              <InputLabel htmlFor="email-newsletter">Email</InputLabel>
-              <Stack direction="row" spacing={1} useFlexGap>
-                <TextField
-                  id="email-newsletter"
-                  hiddenLabel
-                  size="small"
-                  variant="outlined"
-                  fullWidth
-                  aria-label="Enter your email address"
-                  placeholder="Your email address"
-                  slotProps={{
-                    htmlInput: {
-                      autoComplete: 'off',
-                      'aria-label': 'Enter your email address',
-                    },
-                  }}
-                  sx={{ width: '250px' }}
-                />
-                <Button
-                  variant="contained"
-                  color="primary"
-                  size="small"
-                  sx={{ flexShrink: 0 }}
-                >
-                  Subscribe
-                </Button>
-              </Stack>
-            </Box>
-          </Box>
-          <Box
-            sx={{
-              display: { xs: 'none', sm: 'flex' },
-              flexDirection: 'column',
-              gap: 1,
-            }}
-          >
-            <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
-              Product
-            </Typography>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Features
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Testimonials
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Highlights
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Pricing
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              FAQs
-            </Link>
-          </Box>
-          <Box
-            sx={{
-              display: { xs: 'none', sm: 'flex' },
-              flexDirection: 'column',
-              gap: 1,
-            }}
-          >
-            <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
-              Company
-            </Typography>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              About us
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Careers
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Press
-            </Link>
-          </Box>
-          <Box
-            sx={{
-              display: { xs: 'none', sm: 'flex' },
-              flexDirection: 'column',
-              gap: 1,
-            }}
-          >
-            <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
-              Legal
-            </Typography>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Terms
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Privacy
-            </Link>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Contact
-            </Link>
-          </Box>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            pt: { xs: 4, sm: 8 },
-            width: '100%',
-            borderTop: '1px solid',
-            borderColor: 'divider',
+            alignItems: { xs: 'flex-start', sm: 'flex-end' },
           }}
         >
           <div>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Privacy Policy
-            </Link>
-            <Typography sx={{ display: 'inline', mx: 0.5, opacity: 0.5 }}>
-              &nbsp;•&nbsp;
+            <SitemarkIcon />
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 2 }}>
+              © Pete Bunke, {year}. All rights reserved.
             </Typography>
-            <Link
-              variant="body2"
-              href="#"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              Terms of Service
-            </Link>
-            <Copyright year={year} />
           </div>
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            sx={{ justifyContent: 'left', color: 'text.secondary' }}
-          >
-            <IconButton
-              color="inherit"
-              size="small"
-              href="https://github.com/petebunke"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              sx={{ alignSelf: 'center' }}
-            >
-              <GitHubIcon />
-            </IconButton>
-            <IconButton
-              color="inherit"
-              size="small"
-              href="https://www.youtube.com/user/petebunke"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube"
-              sx={{ alignSelf: 'center' }}
-            >
-              <YouTubeIcon />
-            </IconButton>
-            <IconButton
-              color="inherit"
-              size="small"
-              href="https://lnkd.in/4ND_EJ"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              sx={{ alignSelf: 'center' }}
-            >
-              <LinkedInIcon />
-            </IconButton>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ color: 'text.secondary' }}>
+            {socialLinks.map((link) => (
+              <IconButton
+                key={link.label}
+                color="inherit"
+                size="small"
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.label}
+              >
+                {link.icon}
+              </IconButton>
+            ))}
           </Stack>
         </Box>
       </Container>

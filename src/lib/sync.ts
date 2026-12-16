@@ -16,6 +16,23 @@ const SNAPSHOT_QUERY = /* groq */ `{
   "tags": *[_type == "tag" && defined(slug.current)] {
     "id": _id, title, "slug": slug.current
   },
+  "profile": *[_type == "profile" && _id == "profile"][0] {
+    "workExperience": coalesce(workExperience[] {
+      "company": coalesce(company, ""),
+      "role": coalesce(role, ""),
+      "dates": coalesce(dates, "")
+    }, []),
+    "education": select(defined(education) => {
+      "degree": coalesce(education.degree, ""),
+      "schools": coalesce(education.schools, []),
+      "honors": education.honors
+    }),
+    "resume": resume.asset-> {
+      url,
+      size,
+      "filename": originalFilename
+    }
+  },
   "authors": *[_type == "author"] {
     "id": _id, name, "slug": slug.current, "avatarUrl": image.asset->url
   },

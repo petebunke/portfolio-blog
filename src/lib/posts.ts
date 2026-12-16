@@ -13,6 +13,7 @@ import {
   readAllPosts,
   readCategories,
   readPostBySlug,
+  readProfile,
   readTags,
 } from './db';
 
@@ -51,7 +52,14 @@ async function cachedTags() {
   return readTags();
 }
 
+async function cachedProfile() {
+  'use cache';
+  cacheContent();
+  return readProfile();
+}
+
 export const getAllPosts = isDev ? async () => readAllPosts() : cachedAllPosts;
 export const getPost = isDev ? async (slug: string) => readPostBySlug(slug) : cachedPost;
 export const getCategories = isDev ? async () => readCategories() : cachedCategories;
 export const getTags = isDev ? async () => readTags() : cachedTags;
+export const getProfile = isDev ? async () => readProfile() : cachedProfile;
