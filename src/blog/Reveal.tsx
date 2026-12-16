@@ -18,6 +18,7 @@ const MAX_STAGGER = 8;
 
 let firstLoadDone = false;
 let observer: IntersectionObserver | null = null;
+let eagerObserver: IntersectionObserver | null = null;
 let firstLoadBatch: HTMLElement[] = [];
 
 /** Fade in a group of elements, top to bottom, left to right. */
@@ -31,19 +32,27 @@ function revealInOrder(els: HTMLElement[]) {
     });
 }
 
-function getObserver() {
-  if (observer) return observer;
-  observer = new IntersectionObserver(
+function makeObserver(rootMargin: string) {
+  const io = new IntersectionObserver(
     (entries) => {
       const arriving = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-      arriving.forEach((el) => observer?.unobserve(el));
+      arriving.forEach((el) => io.unobserve(el));
       revealInOrder(arriving);
     },
-    // Wait until an element is a good way into view (past the bottom 15% of
-    // the window) so you actually see it fade in.
-    { rootMargin: '0px 0px -15% 0px' },
+    { rootMargin },
   );
-  return observer;
+  return io;
+}
+
+/**
+ * Things just below the fold on load (the next row) start fading in the
+ * moment they appear. Things further down wait until they're a good way into
+ * view (past the bottom 15% of the window) so you actually see them fade in.
+ */
+function getObserver(el: HTMLElement) {
+  const justBelowFold = !firstLoadDone && el.getBoundingClientRect().top < window.innerHeight * 1.6;
+  if (justBelowFold) return (eagerObserver ??= makeObserver('0px'));
+  return (observer ??= makeObserver('0px 0px -15% 0px'));
 }
 
 function isOnScreen(el: HTMLElement) {
@@ -65,6 +74,7 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       el.dataset.reveal = 'instant';
       return;
     }
+    let observing: IntersectionObserver | null = null;
     if (!firstLoadDone && isOnScreen(el)) {
       // On first load, everything on screen (even if only partly) fades in
       // together, one after another, once the page has painted.
@@ -78,12 +88,14 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       }
       firstLoadBatch.push(el);
     } else {
-      getObserver().observe(el);
+      const io = getObserver(el);
+      io.observe(el);
+      observing = io;
     }
     // Anything appearing more than a moment after the first load comes from
     // navigating within the site.
     if (!firstLoadDone) setTimeout(() => (firstLoadDone = true), 1000);
-    return () => observer?.unobserve(el);
+    return () => observing?.unobserve(el);
   }, []);
 
   return (
