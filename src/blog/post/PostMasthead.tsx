@@ -68,6 +68,8 @@ export default function PostMasthead({ post }: { post: Post }) {
                 component="img"
                 src={cover}
                 alt={post.coverImageAlt ?? ''}
+                // Also shown as a tooltip when you hover over the image.
+                title={post.coverImageAlt || undefined}
                 sx={{
                   position: 'absolute',
                   top: `-${CROP}px`,
