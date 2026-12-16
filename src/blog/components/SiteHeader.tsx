@@ -29,8 +29,7 @@ export default function SiteHeader() {
           variant="h1"
           component={isHome ? 'h1' : 'p'}
           gutterBottom
-          // The name is extra bold; other headings are bold.
-          sx={{ fontWeight: 800, '& a': { color: 'inherit', textDecoration: 'none' } }}
+          sx={{ '& a': { color: 'inherit', textDecoration: 'none' } }}
         >
           <NextLink href="/">{site.heading}</NextLink>
         </Typography>
