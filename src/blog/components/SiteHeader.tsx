@@ -40,10 +40,10 @@ export default function SiteHeader() {
         <Box
           component="img"
           // Hosted on petebunke.com; to change it, replace that file.
-          src="https://petebunke.com/img/pete-bunke.jpg"
+          src="https://petebunke.com/img/pete-bunke.png"
           alt=""
-          width={1884}
-          height={800}
+          width={800}
+          height={340}
           sx={{
             display: 'block',
             width: { xs: '100%', md: 'auto' },
@@ -51,8 +51,6 @@ export default function SiteHeader() {
             height: 'auto',
             maxHeight: { md: 150 },
             flexShrink: 0,
-            // The JPEG's white background blends into the page's background.
-            mixBlendMode: 'multiply',
           }}
         />
       </Reveal>
