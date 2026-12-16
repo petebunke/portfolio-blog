@@ -62,13 +62,13 @@ export const categoryTransitionStyles = {
     animationTimingFunction: rowEase,
   },
   '::view-transition-old(.vt-listing), ::view-transition-old(.vt-heading)': {
-    animation: `320ms ease-in both vt-fade-out`,
+    animation: `200ms ease-in both vt-fade-out`,
   },
   '::view-transition-new(.vt-listing)': {
-    animation: `950ms ${ease} 200ms both vt-fade-in`,
+    animation: `500ms ${ease} 140ms both vt-fade-in`,
   },
   '::view-transition-new(.vt-heading)': {
-    animation: `850ms ${ease} 140ms both vt-fade-in`,
+    animation: `450ms ${ease} 80ms both vt-fade-in`,
   },
 
   '@keyframes vt-fade-out': {

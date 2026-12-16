@@ -13,30 +13,36 @@ import Box, { type BoxProps } from '@mui/material/Box';
 // what's on screen right away, so the category animation isn't covered up.
 // Only things further down still fade in as you scroll.
 
-const STAGGER_MS = 100;
+const STAGGER_MS = 120;
 const MAX_STAGGER = 8;
 
 let firstLoadDone = false;
 let observer: IntersectionObserver | null = null;
+let firstLoadBatch: HTMLElement[] = [];
+
+/** Fade in a group of elements, top to bottom, left to right. */
+function revealInOrder(els: HTMLElement[]) {
+  els
+    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left)
+    .forEach(({ el }, i) => {
+      el.style.transitionDelay = `${Math.min(i, MAX_STAGGER) * STAGGER_MS}ms`;
+      el.dataset.reveal = 'shown';
+    });
+}
 
 function getObserver() {
   if (observer) return observer;
-  observer = new IntersectionObserver((entries) => {
-    entries
-      .filter((entry) => entry.isIntersecting)
-      // Top to bottom, left to right.
-      .sort(
-        (a, b) =>
-          a.boundingClientRect.top - b.boundingClientRect.top ||
-          a.boundingClientRect.left - b.boundingClientRect.left,
-      )
-      .forEach((entry, i) => {
-        const el = entry.target as HTMLElement;
-        el.style.transitionDelay = `${Math.min(i, MAX_STAGGER) * STAGGER_MS}ms`;
-        el.dataset.reveal = 'shown';
-        observer?.unobserve(el);
-      });
-  });
+  observer = new IntersectionObserver(
+    (entries) => {
+      const arriving = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
+      arriving.forEach((el) => observer?.unobserve(el));
+      revealInOrder(arriving);
+    },
+    // Wait until an element is a good way into view (past the bottom 15% of
+    // the window) so you actually see it fade in.
+    { rootMargin: '0px 0px -15% 0px' },
+  );
   return observer;
 }
 
@@ -59,12 +65,25 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       el.dataset.reveal = 'instant';
       return;
     }
-    const io = getObserver();
-    io.observe(el);
+    if (!firstLoadDone && isOnScreen(el)) {
+      // On first load, everything on screen (even if only partly) fades in
+      // together, one after another, once the page has painted.
+      if (firstLoadBatch.length === 0) {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            revealInOrder(firstLoadBatch);
+            firstLoadBatch = [];
+          }),
+        );
+      }
+      firstLoadBatch.push(el);
+    } else {
+      getObserver().observe(el);
+    }
     // Anything appearing more than a moment after the first load comes from
     // navigating within the site.
     if (!firstLoadDone) setTimeout(() => (firstLoadDone = true), 1000);
-    return () => io.unobserve(el);
+    return () => observer?.unobserve(el);
   }, []);
 
   return (
@@ -78,9 +97,9 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
 export const revealStyles = {
   '[data-reveal]': {
     transition:
-      'opacity 1200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 1200ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+      'opacity 1400ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 1400ms cubic-bezier(0.2, 0.8, 0.2, 1)',
   },
-  '[data-reveal="hidden"]': { opacity: 0, transform: 'translateY(24px)' },
+  '[data-reveal="hidden"]': { opacity: 0, transform: 'translateY(40px)' },
   '[data-reveal="instant"]': { transition: 'none' },
   '@media (prefers-reduced-motion: reduce)': {
     '[data-reveal]': { opacity: '1 !important', transform: 'none !important' },
