@@ -10,7 +10,7 @@ import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import YouTubeIcon from '@mui/icons-material/YouTube';
-import Reveal from '../Reveal';
+import Box from '@mui/material/Box';
 
 const socialLinks = [
   {
@@ -30,7 +30,7 @@ export default function Footer({ year }: { year: number }) {
     <React.Fragment>
       <Divider />
       <Container sx={{ py: { xs: 6, sm: 8 } }}>
-        <Reveal
+        <Box
           sx={{
             display: 'flex',
             flexDirection: { xs: 'column', sm: 'row' },
@@ -59,7 +59,7 @@ export default function Footer({ year }: { year: number }) {
               </IconButton>
             ))}
           </Stack>
-        </Reveal>
+        </Box>
       </Container>
     </React.Fragment>
   );

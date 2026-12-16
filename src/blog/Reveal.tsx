@@ -32,6 +32,19 @@ function revealInOrder(els: HTMLElement[]) {
     });
 }
 
+// Safety net: at the very bottom of the page, nothing further can scroll into
+// view, so show anything still waiting.
+let bottomListener = false;
+function revealAllAtBottom() {
+  if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return;
+  const waiting = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="hidden"]'));
+  waiting.forEach((el) => {
+    observer?.unobserve(el);
+    eagerObserver?.unobserve(el);
+  });
+  revealInOrder(waiting.filter((el) => el.offsetParent !== null));
+}
+
 function makeObserver(rootMargin: string) {
   const io = new IntersectionObserver(
     (entries) => {
@@ -88,6 +101,10 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       }
       firstLoadBatch.push(el);
     } else {
+      if (!bottomListener) {
+        bottomListener = true;
+        window.addEventListener('scroll', revealAllAtBottom, { passive: true });
+      }
       const io = getObserver(el);
       io.observe(el);
       observing = io;
