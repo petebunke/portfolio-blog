@@ -10,7 +10,6 @@ import Typography from '@mui/material/Typography';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import YouTubeIcon from '@mui/icons-material/YouTube';
-import SitemarkIcon from './SitemarkIcon';
 
 const socialLinks = [
   { label: 'GitHub', href: 'https://github.com/petebunke', icon: <GitHubIcon /> },
@@ -31,15 +30,12 @@ export default function Footer({ year }: { year: number }) {
             flexDirection: { xs: 'column', sm: 'row' },
             gap: 3,
             justifyContent: 'space-between',
-            alignItems: { xs: 'flex-start', sm: 'flex-end' },
+            alignItems: { xs: 'flex-start', sm: 'center' },
           }}
         >
-          <div>
-            <SitemarkIcon />
-            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 2 }}>
-              © Pete Bunke, {year}. All rights reserved.
-            </Typography>
-          </div>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            © Pete Bunke, {year}. All rights reserved.
+          </Typography>
           <Stack direction="row" spacing={1} useFlexGap sx={{ color: 'text.secondary' }}>
             {socialLinks.map((link) => (
               <IconButton

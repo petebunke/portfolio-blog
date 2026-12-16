@@ -154,7 +154,6 @@ sanity.config.ts           Studio settings
 **Common edits:**
 - **Blog name, tagline and URL:** `src/lib/site.ts`
 - **Footer links and newsletter box:** `src/blog/components/Footer.tsx`
-- **Logo:** `src/blog/components/SitemarkIcon.tsx`
 - **Colors and fonts:** `src/shared-theme/themePrimitives.ts`
 - **Dark mode:** dark is the default, and visitors can switch to light with the button next to the RSS icon. To change the default, edit `defaultMode` in `src/shared-theme/AppTheme.tsx` and in `src/app/(site)/layout.tsx`.
 - **A new field in the Studio** (e.g. "subtitle"): add it in `src/sanity/schemaTypes/post.ts`, add it to the query in `src/lib/sync.ts`, add a column in `src/lib/db.ts`, then show it in a component.
