@@ -9,6 +9,9 @@ import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
 import type { Post } from '@/lib/types';
 
+// Pixels trimmed off each edge of the cover image.
+const CROP = 8;
+
 /** The top of a post page: category, title, summary and cover image. */
 export default function PostMasthead({ post }: { post: Post }) {
   const cover = imageUrl(post.coverImageUrl, 2000);
@@ -41,22 +44,36 @@ export default function PostMasthead({ post }: { post: Post }) {
         <YouTubePlayer id={videoId} title={post.title} />
       ) : (
         cover && (
+          // The frame trims a few pixels off every edge of the image, so
+          // screenshots don't show their own border or browser edge.
           <Box
-            component="img"
-            src={cover}
-            alt={post.coverImageAlt ?? ''}
             sx={{
+              position: 'relative',
               width: '100%',
               aspectRatio: { xs: '16 / 9', md: '21 / 9' },
-              objectFit: 'cover',
-              // Tall website screenshots show their top.
-              objectPosition: post.scrollCover ? 'top' : 'center',
+              overflow: 'hidden',
               borderRadius: 2,
               border: '1px solid',
               borderColor: 'divider',
-              display: 'block',
             }}
-          />
+          >
+            <Box
+              component="img"
+              src={cover}
+              alt={post.coverImageAlt ?? ''}
+              sx={{
+                position: 'absolute',
+                top: `-${CROP}px`,
+                left: `-${CROP}px`,
+                width: `calc(100% + ${CROP * 2}px)`,
+                height: `calc(100% + ${CROP * 2}px)`,
+                objectFit: 'cover',
+                // Tall website screenshots show their top.
+                objectPosition: post.scrollCover ? 'top' : 'center',
+                display: 'block',
+              }}
+            />
+          </Box>
         )
       )}
     </Box>
