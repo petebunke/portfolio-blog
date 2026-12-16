@@ -112,14 +112,30 @@ const components: PortableTextComponents = {
     ctaButtons: ({ value }: { value: CtaButtonsBlock }) => {
       const buttons = (value.buttons ?? []).filter((b) => b.label && b.url);
       if (buttons.length === 0) return null;
+      // A single button isn't held to half the width: it's at least as wide
+      // as one of a pair would be, and grows to fit a longer label.
+      const single = buttons.length === 1;
       return (
         <Box
-          sx={{
-            my: 4,
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-            gap: 2,
-          }}
+          sx={
+            single
+              ? {
+                  my: 4,
+                  display: 'flex',
+                  '& > .MuiButton-root': {
+                    flex: '0 1 auto',
+                    width: { xs: '100%', sm: 'auto' },
+                    minWidth: { sm: 'calc(50% - 8px)' },
+                    maxWidth: '100%',
+                  },
+                }
+              : {
+                  my: 4,
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                  gap: 2,
+                }
+          }
         >
           {buttons.map((b) => {
             // Links to other sites open in a new tab; links within this site don't.
@@ -131,7 +147,7 @@ const components: PortableTextComponents = {
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 variant="outlined"
                 size="large"
-                fullWidth
+                fullWidth={!single}
                 endIcon={external ? <ArrowOutwardRoundedIcon /> : <ArrowForwardRoundedIcon />}
               >
                 {b.label}
