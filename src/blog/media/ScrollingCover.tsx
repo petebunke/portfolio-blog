@@ -31,6 +31,9 @@ export default function ScrollingCover({
 }) {
   // Seconds needed to scroll the whole image, measured once it has loaded.
   const [duration, setDuration] = useState(3);
+  // An image barely taller than the card would only twitch, so it doesn't
+  // scroll unless there's a real page's worth below the fold.
+  const [tallEnough, setTallEnough] = useState(true);
 
   // Measure when the image loads, or right away if the browser already had it
   // (then the load event can fire before the page is interactive).
@@ -39,6 +42,7 @@ export default function ScrollingCover({
     const frame = img.parentElement;
     if (!frame) return;
     const distance = Math.max(0, img.offsetHeight - frame.clientHeight);
+    setTallEnough(distance > frame.clientHeight * 0.5);
     setDuration(Math.min(MAX_SECONDS, Math.max(1, distance / SPEED)));
   }, []);
 
@@ -72,11 +76,13 @@ export default function ScrollingCover({
           transition: 'top 0.6s ease, transform 0.6s ease',
           // On hover, line the image's bottom up with the frame's bottom:
           // move it down by the frame's height, then up by its own height.
-          '.MuiCard-root:hover &': {
-            top: '100%',
-            transform: 'translateY(-100%)',
-            transition: `top ${duration}s ease-in-out, transform ${duration}s ease-in-out`,
-          },
+          '.MuiCard-root:hover &': tallEnough
+            ? {
+                top: '100%',
+                transform: 'translateY(-100%)',
+                transition: `top ${duration}s ease-in-out, transform ${duration}s ease-in-out`,
+              }
+            : undefined,
           '@media (prefers-reduced-motion: reduce)': {
             transition: 'none',
             '.MuiCard-root:hover &': { transition: 'none' },
