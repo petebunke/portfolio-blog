@@ -1,5 +1,4 @@
 // 404 for URLs that don't match any route at all.
-import '@fontsource-variable/inter';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import BlogLayout from '@/blog/BlogLayout';

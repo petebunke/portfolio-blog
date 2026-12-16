@@ -31,10 +31,10 @@ const defaultTheme = createTheme();
 
 const customShadows: Shadows = [...defaultTheme.shadows];
 
-// Headings use Greycliff CF (from Adobe Fonts, loaded in src/app/layout.tsx).
+// Headings use Greycliff CF (h1-h3 bold, h4-h6 demi bold) (from Adobe Fonts, loaded in src/app/layout.tsx).
 export const headingFont = '"greycliff-cf", sans-serif';
-// Body text.
-export const bodyFont = "'Inter Variable', Inter, sans-serif";
+// Body text, navigation and tags: Freight Sans Pro (same Adobe Fonts kit).
+export const bodyFont = '"freight-sans-pro", sans-serif';
 
 export const brand = {
   50: 'hsl(210, 100%, 95%)',
@@ -189,7 +189,7 @@ export const getDesignTokens = (mode: PaletteMode) => {
       },
     },
     typography: {
-      fontFamily: "'Inter Variable', Inter, sans-serif",
+      fontFamily: bodyFont,
       h1: {
         fontFamily: headingFont,
         fontWeight: 700,
@@ -211,18 +211,18 @@ export const getDesignTokens = (mode: PaletteMode) => {
       },
       h4: {
         fontFamily: headingFont,
-        fontWeight: 700,
+        fontWeight: 600,
         fontSize: defaultTheme.typography.pxToRem(24),
         lineHeight: 1.5,
       },
       h5: {
         fontFamily: headingFont,
-        fontWeight: 700,
+        fontWeight: 600,
         fontSize: defaultTheme.typography.pxToRem(20),
       },
       h6: {
         fontFamily: headingFont,
-        fontWeight: 700,
+        fontWeight: 600,
         fontSize: defaultTheme.typography.pxToRem(18),
       },
       subtitle1: {
@@ -354,7 +354,7 @@ export const colorSchemes = {
 };
 
 export const typography = {
-  fontFamily: "'Inter Variable', Inter, sans-serif",
+  fontFamily: bodyFont,
   h1: {
     fontFamily: headingFont,
     fontWeight: 700,
@@ -376,18 +376,18 @@ export const typography = {
   },
   h4: {
     fontFamily: headingFont,
-    fontWeight: 700,
+    fontWeight: 600,
     fontSize: defaultTheme.typography.pxToRem(24),
     lineHeight: 1.5,
   },
   h5: {
     fontFamily: headingFont,
-    fontWeight: 700,
+    fontWeight: 600,
     fontSize: defaultTheme.typography.pxToRem(20),
   },
   h6: {
     fontFamily: headingFont,
-    fontWeight: 700,
+    fontWeight: 600,
     fontSize: defaultTheme.typography.pxToRem(18),
   },
   subtitle1: {
