@@ -43,7 +43,7 @@ export default function Blog({
 }: {
   posts: PostSummary[];
   categories: Category[];
-  heading: string;
+  heading?: string;
   description?: string | null;
   activeCategory: string | null;
   initialQuery?: string;

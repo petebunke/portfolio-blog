@@ -5,6 +5,7 @@ import Container from '@mui/material/Container';
 import CssBaseline from '@mui/material/CssBaseline';
 import AppTheme from '../shared-theme/AppTheme';
 import Footer from './components/Footer';
+import SiteHeader from './components/SiteHeader';
 
 /** The template's page frame: theme, main column and footer. */
 export default function BlogLayout({
@@ -20,8 +21,15 @@ export default function BlogLayout({
       <Container
         maxWidth="lg"
         component="main"
-        sx={{ display: 'flex', flexDirection: 'column', mt: { xs: 6, md: 10 }, mb: { xs: 4, md: 6 }, gap: 4 }}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          mt: { xs: 6, md: 10 },
+          mb: { xs: 4, md: 6 },
+          gap: 4,
+        }}
       >
+        <SiteHeader />
         {children}
       </Container>
       <Footer year={year} />
