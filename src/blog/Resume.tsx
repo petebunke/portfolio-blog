@@ -20,8 +20,9 @@ function fileSize(bytes: number | null) {
  * "Education" on the right.
  */
 export default function Resume({ profile }: { profile: Profile }) {
-  const { workExperience, education, resume } = profile;
-  const hasEducation = Boolean(education || resume);
+  const { workExperience, education, resume, strengths } = profile;
+  // The right-hand column: Education and "Why hire me?".
+  const hasEducation = Boolean(education || resume || strengths.length > 0);
   if (workExperience.length === 0 && !hasEducation) return null;
 
   return (
@@ -60,38 +61,73 @@ export default function Resume({ profile }: { profile: Profile }) {
 
         {hasEducation && (
           <Grid size={{ xs: 12, md: workExperience.length > 0 ? 6 : 12 }}>
-            <Typography variant="h2" gutterBottom>
-              Education
-            </Typography>
-            <Box sx={{ mt: 4 }}>
-              {education && (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <Typography variant="h6" component="h3">
-                    {education.degree}
-                  </Typography>
-                  {education.schools.map((school) => (
-                    <Typography key={school} variant="body2" sx={{ color: 'text.secondary' }}>
-                      {school}
-                    </Typography>
-                  ))}
-                  {education.honors && (
-                    <Typography variant="caption" sx={{ mt: 1 }}>
-                      {education.honors}
-                    </Typography>
+            {(education || resume) && (
+              <>
+                <Typography variant="h2" gutterBottom>
+                  Education
+                </Typography>
+                <Box sx={{ mt: 4 }}>
+                  {education && (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      <Typography variant="h6" component="h3">
+                        {education.degree}
+                      </Typography>
+                      {education.schools.map((school) => (
+                        <Typography key={school} variant="body2" sx={{ color: 'text.secondary' }}>
+                          {school}
+                        </Typography>
+                      ))}
+                      {education.honors && (
+                        <Typography variant="caption" sx={{ mt: 1 }}>
+                          {education.honors}
+                        </Typography>
+                      )}
+                    </Box>
+                  )}
+                  {resume && (
+                    <Button
+                      variant="outlined"
+                      // ?dl= makes Sanity's file server send it as a download.
+                      href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
+                      sx={{ mt: education ? 4 : 0, whiteSpace: 'nowrap' }}
+                    >
+                      Download Résumé ({fileSize(resume.size)}PDF)
+                    </Button>
                   )}
                 </Box>
-              )}
-              {resume && (
-                <Button
-                  variant="outlined"
-                  // ?dl= makes Sanity's file server send it as a download.
-                  href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
-                  sx={{ mt: education ? 4 : 0, whiteSpace: 'nowrap' }}
+              </>
+            )}
+
+            {strengths.length > 0 && (
+              <Box sx={{ mt: education || resume ? 8 : 0 }}>
+                <Typography variant="h2" gutterBottom>
+                  Why hire me?
+                </Typography>
+                <Box
+                  component="ul"
+                  sx={{
+                    mt: 4,
+                    mb: 0,
+                    p: 0,
+                    listStyle: 'none',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                  }}
                 >
-                  Download Résumé ({fileSize(resume.size)}PDF)
-                </Button>
-              )}
-            </Box>
+                  {strengths.map((strength) => (
+                    <Typography
+                      key={strength}
+                      component="li"
+                      variant="body2"
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      {strength}
+                    </Typography>
+                  ))}
+                </Box>
+              </Box>
+            )}
           </Grid>
         )}
       </Grid>

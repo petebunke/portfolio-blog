@@ -55,6 +55,13 @@ export const profile = defineType({
       ],
     }),
     defineField({
+      name: 'strengths',
+      title: 'Why hire me?',
+      type: 'array',
+      description: 'One line each. Shown under Education.',
+      of: [defineArrayMember({ type: 'string' })],
+    }),
+    defineField({
       name: 'resume',
       title: 'Résumé PDF',
       type: 'file',
@@ -74,6 +81,7 @@ export const profile = defineType({
       schools: defaultProfile.education?.schools,
       honors: defaultProfile.education?.honors,
     },
+    strengths: defaultProfile.strengths,
   }),
   preview: { prepare: () => ({ title: 'Résumé' }) },
 });

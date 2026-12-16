@@ -103,7 +103,7 @@ Your site then updates within a few seconds of each publish.
 
 ## Work experience, education and résumé PDF
 
-The **Work experience** and **Education** sections at the bottom of the home page, and the **Download Résumé** button, come from the **Résumé** document in the Studio:
+The **Work experience**, **Education** and **Why hire me?** sections at the bottom of the home page, and the **Download Résumé** button, come from the **Résumé** document in the Studio:
 
 1. Open http://localhost:3000/studio and click **Résumé**, the first item in the content list.
 2. The first time, it's pre-filled with the text already on the site. Edit, add or drag jobs to reorder them. Work experience is shown in two columns, filled left to right, row by row.

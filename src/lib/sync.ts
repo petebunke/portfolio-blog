@@ -27,6 +27,7 @@ const SNAPSHOT_QUERY = /* groq */ `{
       "schools": coalesce(education.schools, []),
       "honors": education.honors
     }),
+    strengths,
     "resume": resume.asset-> {
       url,
       size,

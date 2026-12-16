@@ -388,5 +388,13 @@ export function readTags(): Tag[] {
 /** Work experience, education and résumé PDF (defaults until set in Sanity). */
 export function readProfile(): Profile {
   const json = getMeta('profile');
-  return json ? (JSON.parse(json) as Profile) : defaultProfile;
+  if (!json) return defaultProfile;
+  const profile = JSON.parse(json) as Partial<Profile>;
+  return {
+    ...defaultProfile,
+    ...profile,
+    // A Résumé document saved before "Why hire me?" existed has no list yet:
+    // show the built-in one until it's filled in.
+    strengths: profile.strengths ?? defaultProfile.strengths,
+  };
 }

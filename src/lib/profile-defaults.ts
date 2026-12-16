@@ -25,5 +25,12 @@ export const defaultProfile: Profile = {
     honors:
       "3.5 GPA, Dean's Honor Roll, Best of Quarter (Digital Identity Branding, Intro to Video)",
   },
+  strengths: [
+    'Self-starter, ambitious, highly adaptive to change',
+    'Goal-oriented, possesses strong leadership skills',
+    'Organized and efficient, skilled multitasker',
+    'Articulate, personable and diplomatic',
+    'Bilingual (Spanish)',
+  ],
   resume: null,
 };
