@@ -3,34 +3,13 @@
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
-import RssFeedRoundedIcon from '@mui/icons-material/RssFeedRounded';
-import ColorModeIconDropdown from '@/shared-theme/ColorModeIconDropdown';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
 
 const inactiveChipSx = { backgroundColor: 'transparent', border: 'none' };
 
-function SearchAndRss({ search, id }: { search?: SearchProps; id: string }) {
-  return (
-    <>
-      <Search {...search} id={id} />
-      <IconButton
-        size="small"
-        aria-label="RSS feed"
-        component="a"
-        href="/rss.xml"
-      >
-        <RssFeedRoundedIcon />
-      </IconButton>
-      <ColorModeIconDropdown />
-    </>
-  );
-}
-
 /**
- * The category chips + search box + RSS button from the template (plus the
- * light/dark toggle, which used to live in the top bar), shared by
+ * The category chips + search box from the template, shared by
  * the home page, category/tag pages, search page and post pages.
  *
  * `active` is the slug of the highlighted category, 'all' for the
@@ -57,7 +36,7 @@ export default function FilterBar({
           overflow: 'auto',
         }}
       >
-        <SearchAndRss search={search} id="search-mobile" />
+        <Search {...search} id="search-mobile" />
       </Box>
       <Box
         sx={{
@@ -111,7 +90,7 @@ export default function FilterBar({
             overflow: 'auto',
           }}
         >
-          <SearchAndRss search={search} id="search" />
+          <Search {...search} id="search" />
         </Box>
       </Box>
     </>

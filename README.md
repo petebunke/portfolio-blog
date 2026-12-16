@@ -46,7 +46,7 @@ Open http://localhost:3000.
 | `/category/design` | The home layout filtered to one category (the category chips link here) |
 | `/tag/ux` | The home layout filtered to one tag (tag chips on post pages link here) |
 | `/search?q=…` | Search results. Searching from a post page lands here; on listing pages the search filters as you type |
-| `/rss.xml` | RSS feed (the RSS button) |
+| `/rss.xml` | RSS feed (not linked on the page, but feed readers can still find it) |
 | `/studio` | Sanity Studio, where you write posts |
 
 **Featured posts:** posts with **Featured** switched on in Sanity fill the card grid at the top first. The grid is then topped up in date order (oldest first), and everything else goes under "Related work". To reorder posts, change their **Published at** date.
@@ -155,7 +155,7 @@ sanity.config.ts           Studio settings
 - **Blog name, tagline and URL:** `src/lib/site.ts`
 - **Footer links and newsletter box:** `src/blog/components/Footer.tsx`
 - **Colors and fonts:** `src/shared-theme/themePrimitives.ts`
-- **Dark mode:** dark is the default, and visitors can switch to light with the button next to the RSS icon. To change the default, edit `defaultMode` in `src/shared-theme/AppTheme.tsx` and in `src/app/(site)/layout.tsx`.
+- **Light mode only:** the site always uses the light color scheme. The dark scheme is still defined in `src/shared-theme/themePrimitives.ts` if you ever want it back.
 - **A new field in the Studio** (e.g. "subtitle"): add it in `src/sanity/schemaTypes/post.ts`, add it to the query in `src/lib/sync.ts`, add a column in `src/lib/db.ts`, then show it in a component.
 
 ## Hosting

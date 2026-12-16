@@ -7,7 +7,12 @@ import { currentYear } from '@/lib/year';
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <InitColorSchemeScript attribute="data-mui-color-scheme" defaultMode="dark" />
+      <InitColorSchemeScript
+        attribute="data-mui-color-scheme"
+        defaultMode="light"
+        modeStorageKey="pb-mode"
+        colorSchemeStorageKey="pb-color-scheme"
+      />
       <AppRouterCacheProvider>
         <BlogLayout year={await currentYear()}>{children}</BlogLayout>
       </AppRouterCacheProvider>

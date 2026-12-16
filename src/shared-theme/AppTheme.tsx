@@ -30,7 +30,8 @@ export default function AppTheme(props: AppThemeProps) {
             colorSchemeSelector: 'data-mui-color-scheme',
             cssVarPrefix: 'template',
           },
-          colorSchemes, // Recently added in v6 for building light & dark mode app, see https://mui.com/material-ui/customization/palette/#color-schemes
+          // Light mode only (the dark scheme in themePrimitives is unused).
+          colorSchemes: { light: colorSchemes.light },
           typography,
           shadows,
           shape,
@@ -48,7 +49,15 @@ export default function AppTheme(props: AppThemeProps) {
     return <React.Fragment>{children}</React.Fragment>;
   }
   return (
-    <ThemeProvider theme={theme} defaultMode="dark" disableTransitionOnChange>
+    <ThemeProvider
+      theme={theme}
+      defaultMode="light"
+      // New storage keys, so a dark-mode choice saved by an older version of the
+      // site is ignored. Keep these in step with InitColorSchemeScript.
+      modeStorageKey="pb-mode"
+      colorSchemeStorageKey="pb-color-scheme"
+      disableTransitionOnChange
+    >
       {children}
     </ThemeProvider>
   );
