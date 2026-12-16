@@ -25,7 +25,17 @@ export const post = defineType({
       title: 'Cover image',
       type: 'image',
       options: { hotspot: true },
-      fields: [{ name: 'alt', title: 'Alternative text', type: 'string' }],
+      fields: [
+        { name: 'alt', title: 'Alternative text', type: 'string' },
+        {
+          name: 'link',
+          title: 'Link',
+          description:
+            'Optional. Clicking the image opens this address: a full address (https://…) or a page on this site (/blog/…).',
+          type: 'url',
+          validation: (r) => r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto'] }),
+        },
+      ],
     }),
     defineField({
       name: 'scrollCover',
@@ -76,7 +86,11 @@ export const post = defineType({
     defineField({ name: 'body', type: 'blockContent' }),
   ],
   orderings: [
-    { title: 'Newest first', name: 'publishedAtDesc', by: [{ field: 'publishedAt', direction: 'desc' }] },
+    {
+      title: 'Newest first',
+      name: 'publishedAtDesc',
+      by: [{ field: 'publishedAt', direction: 'desc' }],
+    },
   ],
   preview: {
     select: { title: 'title', category: 'category.title', media: 'mainImage' },

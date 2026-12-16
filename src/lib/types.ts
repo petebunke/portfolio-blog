@@ -35,6 +35,8 @@ export type PostSummary = {
   excerpt: string;
   coverImageUrl: string | null;
   coverImageAlt: string | null;
+  /** Optional address the post page's cover image links to. */
+  coverImageLink: string | null;
   /** A YouTube link; shown as the playable featured image on the post page. */
   videoUrl: string | null;
   /** Scroll the card image from top to bottom on hover (tall screenshots). */
@@ -98,6 +100,7 @@ export type ContentSnapshot = {
     excerpt?: string | null;
     coverImageUrl?: string | null;
     coverImageAlt?: string | null;
+    coverImageLink?: string | null;
     videoUrl?: string | null;
     scrollCover?: boolean | null;
     categoryId?: string | null;

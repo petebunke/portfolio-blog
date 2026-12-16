@@ -13,9 +13,10 @@ import { bodyFont } from '@/shared-theme/themePrimitives';
 import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
+import ImageLink from '../media/ImageLink';
 import type { PortableTextBlock, Tag } from '@/lib/types';
 
-type ImageBlock = { url?: string; alt?: string; caption?: string };
+type ImageBlock = { url?: string; alt?: string; caption?: string; link?: string };
 type YouTubeBlock = { url?: string; caption?: string };
 type CtaButtonsBlock = { buttons?: { _key: string; label?: string; url?: string }[] };
 
@@ -163,19 +164,21 @@ const components: PortableTextComponents = {
       if (!src) return null;
       return (
         <Box component="figure" sx={{ mx: 0, my: 4 }}>
-          <Box
-            component="img"
-            src={src}
-            alt={value.alt ?? ''}
-            loading="lazy"
-            sx={{
-              width: '100%',
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: 'divider',
-              display: 'block',
-            }}
-          />
+          <ImageLink href={value.link} label={value.alt}>
+            <Box
+              component="img"
+              src={src}
+              alt={value.alt ?? ''}
+              loading="lazy"
+              sx={{
+                width: '100%',
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                display: 'block',
+              }}
+            />
+          </ImageLink>
           {value.caption && (
             <Typography
               component="figcaption"

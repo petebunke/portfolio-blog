@@ -24,8 +24,7 @@ import type {
   Tag,
 } from './types';
 
-const DB_PATH =
-  process.env.SQLITE_PATH || path.join(process.cwd(), 'data', 'blog.db');
+const DB_PATH = process.env.SQLITE_PATH || path.join(process.cwd(), 'data', 'blog.db');
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS categories (
@@ -56,6 +55,7 @@ const SCHEMA = `
     excerpt         TEXT NOT NULL DEFAULT '',
     cover_image_url TEXT,
     cover_image_alt TEXT,
+    cover_image_link TEXT,
     video_url       TEXT,
     scroll_cover    INTEGER NOT NULL DEFAULT 0,
     category_id     TEXT REFERENCES categories(id) ON DELETE SET NULL,
@@ -100,6 +100,8 @@ export function getDb(): Database.Database {
   const postColumns = new Set(
     (db.prepare('PRAGMA table_info(posts)').all() as { name: string }[]).map((c) => c.name),
   );
+  if (!postColumns.has('cover_image_link'))
+    db.exec('ALTER TABLE posts ADD COLUMN cover_image_link TEXT');
   if (!postColumns.has('video_url')) db.exec('ALTER TABLE posts ADD COLUMN video_url TEXT');
   if (!postColumns.has('scroll_cover'))
     db.exec('ALTER TABLE posts ADD COLUMN scroll_cover INTEGER NOT NULL DEFAULT 0');
@@ -116,8 +118,7 @@ export function isEmpty(): boolean {
 
 export function getMeta(key: string): string | null {
   const row = getDb().prepare('SELECT value FROM meta WHERE key = ?').get(key) as
-    | { value: string }
-    | undefined;
+    { value: string } | undefined;
   return row?.value ?? null;
 }
 
@@ -193,10 +194,10 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
 
     const insertPost = conn.prepare(
       `INSERT INTO posts (id, slug, title, excerpt, cover_image_url, cover_image_alt,
-                          video_url, scroll_cover, category_id, published_at, featured,
+                          cover_image_link, video_url, scroll_cover, category_id, published_at, featured,
                           reading_minutes, body_json)
        VALUES (@id, @slug, @title, @excerpt, @coverImageUrl, @coverImageAlt,
-               @videoUrl, @scrollCover, @categoryId, @publishedAt, @featured,
+               @coverImageLink, @videoUrl, @scrollCover, @categoryId, @publishedAt, @featured,
                @readingMinutes, @bodyJson)`,
     );
     const insertPostAuthor = conn.prepare(
@@ -215,6 +216,7 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
         excerpt: p.excerpt ?? '',
         coverImageUrl: p.coverImageUrl ?? null,
         coverImageAlt: p.coverImageAlt ?? null,
+        coverImageLink: p.coverImageLink?.trim() || null,
         videoUrl: p.videoUrl?.trim() || null,
         scrollCover: p.scrollCover ? 1 : 0,
         categoryId: p.categoryId && categoryIds.has(p.categoryId) ? p.categoryId : null,
@@ -226,9 +228,7 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
       (p.authorIds ?? [])
         .filter((id) => authorIds.has(id))
         .forEach((id, i) => insertPostAuthor.run(p.id, id, i));
-      (p.tagIds ?? [])
-        .filter((id) => tagIds.has(id))
-        .forEach((id) => insertPostTag.run(p.id, id));
+      (p.tagIds ?? []).filter((id) => tagIds.has(id)).forEach((id) => insertPostTag.run(p.id, id));
     }
 
     // The résumé sections are stored as one JSON value.
@@ -267,6 +267,7 @@ type PostRow = {
   excerpt: string;
   cover_image_url: string | null;
   cover_image_alt: string | null;
+  cover_image_link: string | null;
   video_url: string | null;
   scroll_cover: number;
   published_at: string;
@@ -280,7 +281,7 @@ type PostRow = {
 };
 
 const POST_COLUMNS = `
-  p.id, p.slug, p.title, p.excerpt, p.cover_image_url, p.cover_image_alt,
+  p.id, p.slug, p.title, p.excerpt, p.cover_image_url, p.cover_image_alt, p.cover_image_link,
   p.video_url, p.scroll_cover,
   p.published_at, p.featured, p.reading_minutes,
   c.id AS category_id, c.slug AS category_slug, c.title AS category_title,
@@ -344,6 +345,7 @@ function toSummary(
     excerpt: row.excerpt,
     coverImageUrl: row.cover_image_url,
     coverImageAlt: row.cover_image_alt,
+    coverImageLink: row.cover_image_link,
     videoUrl: row.video_url,
     scrollCover: row.scroll_cover === 1,
     publishedAt: row.published_at,
@@ -393,9 +395,7 @@ export function readPostBySlug(slug: string): Post | null {
 
 export function readCategories(): Category[] {
   return getDb()
-    .prepare(
-      'SELECT id, slug, title, description FROM categories ORDER BY sort_order, title',
-    )
+    .prepare('SELECT id, slug, title, description FROM categories ORDER BY sort_order, title')
     .all() as Category[];
 }
 

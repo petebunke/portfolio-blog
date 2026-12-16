@@ -114,6 +114,8 @@ To put more videos inside a post, click **+** in the body editor and choose **Yo
 
 To add buttons anywhere in a post, such as "View live site" or "See the full case study", click **+** in the body editor and choose **Buttons**. Add as many buttons as you like to one row: they're shown two per row (one per row on phones). Each button needs a label and a link. Links to other sites open in a new tab; links to pages on this site (starting with `/`) don't.
 
+Images can link to your work too. The **Cover image** and every image inside a post body have an optional **Link** field (click the image in the Studio to see it). When it's filled in, clicking the image on the post page opens that address, with the same new-tab rule as the buttons.
+
 ## Work experience, education and résumé PDF
 
 The **Work experience**, **Objective**, **Education** and **Summary of qualifications** sections at the bottom of the home page, and the **Download Résumé** button, come from the **Résumé** document in the Studio:

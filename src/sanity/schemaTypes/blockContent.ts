@@ -41,6 +41,14 @@ export const blockContent = defineType({
       fields: [
         { name: 'alt', title: 'Alternative text', type: 'string' },
         { name: 'caption', title: 'Caption', type: 'string' },
+        {
+          name: 'link',
+          title: 'Link',
+          description:
+            'Optional. Clicking the image opens this address: a full address (https://…) or a page on this site (/blog/…).',
+          type: 'url',
+          validation: (r) => r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto'] }),
+        },
       ],
     }),
     defineArrayMember({

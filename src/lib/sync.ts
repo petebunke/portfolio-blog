@@ -46,6 +46,7 @@ const SNAPSHOT_QUERY = /* groq */ `{
       excerpt,
       "coverImageUrl": mainImage.asset->url,
       "coverImageAlt": mainImage.alt,
+      "coverImageLink": mainImage.link,
       "videoUrl": video,
       scrollCover,
       "categoryId": category._ref,
@@ -95,9 +96,7 @@ export type SyncResult = {
  * (so connecting a brand-new, empty Sanity project doesn't wipe the site).
  * Pass `{ force: true }` to sync anyway.
  */
-export async function syncFromSanity(
-  options: { force?: boolean } = {},
-): Promise<SyncResult> {
+export async function syncFromSanity(options: { force?: boolean } = {}): Promise<SyncResult> {
   const snapshot = await getSanityClient().fetch<ContentSnapshot>(SNAPSHOT_QUERY);
 
   const result: SyncResult = {
