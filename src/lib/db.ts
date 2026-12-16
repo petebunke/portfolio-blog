@@ -393,7 +393,7 @@ export function readProfile(): Profile {
   return {
     ...defaultProfile,
     ...profile,
-    // A Résumé document saved before "Why hire me?" existed has no list yet:
+    // A Résumé document saved before "Summary" existed has no list yet:
     // show the built-in one until it's filled in.
     strengths: profile.strengths ?? defaultProfile.strengths,
   };

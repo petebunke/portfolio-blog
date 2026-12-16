@@ -56,7 +56,7 @@ export const profile = defineType({
     }),
     defineField({
       name: 'strengths',
-      title: 'Why hire me?',
+      title: 'Summary',
       type: 'array',
       description: 'One line each. Shown under Education.',
       of: [defineArrayMember({ type: 'string' })],

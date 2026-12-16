@@ -21,7 +21,7 @@ function fileSize(bytes: number | null) {
  */
 export default function Resume({ profile }: { profile: Profile }) {
   const { workExperience, education, resume, strengths } = profile;
-  // The right-hand column: Education and "Why hire me?".
+  // The right-hand column: Education and "Summary".
   const hasEducation = Boolean(education || resume || strengths.length > 0);
   if (workExperience.length === 0 && !hasEducation) return null;
 
@@ -101,7 +101,7 @@ export default function Resume({ profile }: { profile: Profile }) {
             {strengths.length > 0 && (
               <Box sx={{ mt: education || resume ? 8 : 0 }}>
                 <Typography variant="h2" gutterBottom>
-                  Why hire me?
+                  Summary
                 </Typography>
                 <Box
                   component="ul"

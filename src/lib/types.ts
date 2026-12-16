@@ -63,7 +63,7 @@ export type Education = {
 export type Profile = {
   workExperience: WorkExperience[];
   education: Education | null;
-  /** The "Why hire me?" list. */
+  /** The "Summary" list. */
   strengths: string[];
   /** The uploaded résumé PDF, if any. */
   resume: { url: string; size: number | null; filename: string | null } | null;
