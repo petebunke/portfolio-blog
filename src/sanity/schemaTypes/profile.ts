@@ -16,7 +16,7 @@ export const profile = defineType({
       title: 'Work experience',
       type: 'array',
       description:
-        'Shown in three columns, filled top to bottom (the first third in column 1, and so on). Drag to reorder.',
+        'Shown in two columns, filled left to right, row by row. Drag to reorder.',
       of: [
         defineArrayMember({
           type: 'object',

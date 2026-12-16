@@ -7,7 +7,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import type { Profile } from '@/lib/types';
 
-// Work experience is split into this many columns, filled top to bottom.
+// Work experience is laid out in this many columns, filled left to right.
 const COLUMNS = 2;
 
 function fileSize(bytes: number | null) {
@@ -16,7 +16,7 @@ function fileSize(bytes: number | null) {
 
 /**
  * One row split in half, lined up with the two "Related work" columns above:
- * "Work experience" on the left (in two columns, filled top to bottom) and
+ * "Work experience" on the left (in two columns, filled left to right) and
  * "Education" on the right.
  */
 export default function Resume({ profile }: { profile: Profile }) {
@@ -33,19 +33,14 @@ export default function Resume({ profile }: { profile: Profile }) {
             <Typography variant="h2" gutterBottom>
               Work experience
             </Typography>
-            {/* A CSS grid filled column by column, so the order reads top to
-                bottom, while every row shares one height, so items side by
-                side always line up at the top. One column on phones. */}
+            {/* A CSS grid filled left to right, row by row; items side by side
+                always line up at the top. One column on phones. */}
             <Box
               sx={{
                 mt: 4,
                 display: 'grid',
                 gap: 4,
                 gridTemplateColumns: { xs: '1fr', sm: `repeat(${COLUMNS}, 1fr)` },
-                gridTemplateRows: {
-                  sm: `repeat(${Math.ceil(workExperience.length / COLUMNS)}, auto)`,
-                },
-                gridAutoFlow: { sm: 'column' },
               }}
             >
               {workExperience.map((job, i) => (
