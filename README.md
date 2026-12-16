@@ -178,7 +178,22 @@ sanity.config.ts           Studio settings
 
 The site writes to the SQLite file when it syncs, so it needs a host with a **persistent disk**: a small VPS, [Render](https://render.com) or [Railway](https://railway.app) with a volume, or [Fly.io](https://fly.io). Point `SQLITE_PATH` at the disk.
 
-On hosts without a persistent disk, such as Vercel or Netlify, the sync still runs at build time, so you'd trigger a redeploy after publishing (Sanity webhooks can call a "deploy hook" URL). The `/api/sync` webhook won't work there.
+### Vercel
+
+On Vercel the database is built into each deploy: the build copies your content from Sanity into SQLite, and the live site only reads it. Publishing in Sanity starts a new deploy, and the change is live once that finishes (about a minute).
+
+One-time setup:
+
+1. **Sanity settings.** In Vercel → your project → **Settings → Environment Variables**, add `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` with the values from your `.env.local`. Without them the build stops with an error, so your live site is never replaced by the demo posts.
+2. **Deploy Hook.** In Vercel → **Settings → Git → Deploy Hooks**, create a hook (any name) for the branch your live site deploys from, and copy its URL.
+3. **Sanity webhook.** In [sanity.io/manage](https://www.sanity.io/manage) → your project → **API → Webhooks → Create webhook**:
+   - **URL:** the Deploy Hook URL from step 2
+   - **Dataset:** `production`
+   - **Trigger on:** Create, Update, Delete
+   - **HTTP method:** POST
+   - Leave **drafts** off, so only publishing starts a deploy.
+
+The `/api/sync` webhook described above is for hosts with a disk; on Vercel it answers with an error explaining to use the Deploy Hook instead. If Sanity can't be reached during a build, that deploy fails and the previous one stays live.
 
 ## Notes
 

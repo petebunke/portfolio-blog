@@ -88,8 +88,17 @@ const SCHEMA = `
 
 let db: Database.Database | null = null;
 
+// On Vercel, the database file is built into each deploy and the server can't
+// change files, so the site only reads it. (The build step that fills it sets
+// SQLITE_WRITE=1.) Everywhere else it's read and written as usual.
+const READ_ONLY = process.env.VERCEL === '1' && process.env.SQLITE_WRITE !== '1';
+
 export function getDb(): Database.Database {
   if (db) return db;
+  if (READ_ONLY) {
+    db = new Database(DB_PATH, { readonly: true, fileMustExist: true });
+    return db;
+  }
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   db = new Database(DB_PATH);
   db.pragma('journal_mode = WAL');

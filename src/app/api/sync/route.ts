@@ -13,6 +13,17 @@ import { CONTENT_TAG } from '@/lib/posts';
 import { syncFromSanity } from '@/lib/sync';
 
 export async function POST(request: NextRequest) {
+  // Vercel can't change the database file on a live site; there, point the
+  // Sanity webhook at a Vercel Deploy Hook instead (see README → Hosting).
+  if (process.env.VERCEL === '1') {
+    return NextResponse.json(
+      {
+        error:
+          'On Vercel, content updates by redeploying. Point the Sanity webhook at a Vercel Deploy Hook instead.',
+      },
+      { status: 501 },
+    );
+  }
   const secret = process.env.SANITY_WEBHOOK_SECRET;
   if (!secret) {
     return NextResponse.json(
