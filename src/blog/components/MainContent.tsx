@@ -12,6 +12,7 @@ import { styled } from '@mui/material/styles';
 import { imageUrl } from '@/lib/format';
 import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import ScrollingCover from '../media/ScrollingCover';
+import PlayBadge from '../media/PlayBadge';
 import { cardName, onCategoryNav } from '../categoryTransition';
 import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
@@ -80,7 +81,11 @@ function PostCard({ post }: { post: PostSummary }) {
     <CardLink href={`/blog/${post.slug}`}>
       <StyledCard variant="outlined">
         {image && (
-          <ScrollingCover src={image} alt={post.coverImageAlt ?? ''} scroll={post.scrollCover} />
+          <Box sx={{ position: 'relative', '.MuiCard-root:hover & .play': { bgcolor: '#ff0033' } }}>
+            <ScrollingCover src={image} alt={post.coverImageAlt ?? ''} scroll={post.scrollCover} />
+            {/* Videos get a play button, so you can tell at a glance. */}
+            {videoId && <PlayBadge small />}
+          </Box>
         )}
         <StyledCardContent>
           <div>

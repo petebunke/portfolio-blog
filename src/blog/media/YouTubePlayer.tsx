@@ -3,6 +3,19 @@
 import { useLayoutEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import { youtubeThumbnail } from '@/lib/youtube';
+import PlayBadge from './PlayBadge';
+
+/** Ask a loaded YouTube embed to play (a few times, while it gets ready). */
+function startPlayback(iframe: HTMLIFrameElement) {
+  const send = (message: object) =>
+    iframe.contentWindow?.postMessage(JSON.stringify(message), 'https://www.youtube-nocookie.com');
+  [0, 300, 800, 1500].forEach((delay) =>
+    setTimeout(() => {
+      send({ event: 'listening', id: 1 });
+      send({ event: 'command', func: 'playVideo', args: [] });
+    }, delay),
+  );
+}
 
 /**
  * A YouTube video shown as its thumbnail with a play button. The real player
@@ -36,7 +49,11 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
       {playing ? (
         <Box
           component="iframe"
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1`}
+          // Some browsers don't honour autoplay inside an embedded player, which
+          // left YouTube's own play button showing after you'd clicked ours.
+          // Once the player has loaded, tell it to play.
+          onLoad={(e: React.SyntheticEvent<HTMLIFrameElement>) => startPlayback(e.currentTarget)}
           title={title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
@@ -76,33 +93,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
             onError={() => setThumb(youtubeThumbnail(id, 'hqdefault'))}
             sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
-          {/* Play button */}
-          <Box
-            className="play"
-            sx={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: { xs: 56, md: 72 },
-              height: { xs: 40, md: 50 },
-              borderRadius: { xs: '12px', md: '14px' },
-              bgcolor: 'rgba(23, 23, 23, 0.8)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'background-color 0.2s',
-            }}
-          >
-            <Box
-              component="svg"
-              viewBox="0 0 24 24"
-              aria-hidden
-              sx={{ width: { xs: 22, md: 28 }, height: { xs: 22, md: 28 }, fill: '#fff' }}
-            >
-              <path d="M8 5v14l11-7z" />
-            </Box>
-          </Box>
+          <PlayBadge />
         </Box>
       )}
     </Box>
