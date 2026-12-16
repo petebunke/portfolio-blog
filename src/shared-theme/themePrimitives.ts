@@ -31,8 +31,8 @@ const defaultTheme = createTheme();
 
 const customShadows: Shadows = [...defaultTheme.shadows];
 
-// Headings use Greycliff CF, from Adobe Fonts (loaded in src/app/layout.tsx):
-// h1-h3 extra bold, h4-h6 (subheadings) demi bold.
+// The site name and main headings (h1, h2) use Greycliff CF extra bold, from
+// Adobe Fonts (loaded in src/app/layout.tsx). Everything else is Inter.
 export const headingFont = '"greycliff-cf", sans-serif';
 // Body text.
 export const bodyFont = "'Inter Variable', Inter, sans-serif";
@@ -205,24 +205,19 @@ export const getDesignTokens = (mode: PaletteMode) => {
         lineHeight: 1.2,
       },
       h3: {
-        fontFamily: headingFont,
-        fontWeight: 800,
         fontSize: defaultTheme.typography.pxToRem(30),
         lineHeight: 1.2,
       },
       h4: {
-        fontFamily: headingFont,
         fontWeight: 600,
         fontSize: defaultTheme.typography.pxToRem(24),
         lineHeight: 1.5,
       },
       h5: {
-        fontFamily: headingFont,
         fontWeight: 600,
         fontSize: defaultTheme.typography.pxToRem(20),
       },
       h6: {
-        fontFamily: headingFont,
         fontWeight: 600,
         fontSize: defaultTheme.typography.pxToRem(18),
       },
@@ -370,24 +365,19 @@ export const typography = {
     lineHeight: 1.2,
   },
   h3: {
-    fontFamily: headingFont,
-    fontWeight: 800,
     fontSize: defaultTheme.typography.pxToRem(30),
     lineHeight: 1.2,
   },
   h4: {
-    fontFamily: headingFont,
     fontWeight: 600,
     fontSize: defaultTheme.typography.pxToRem(24),
     lineHeight: 1.5,
   },
   h5: {
-    fontFamily: headingFont,
     fontWeight: 600,
     fontSize: defaultTheme.typography.pxToRem(20),
   },
   h6: {
-    fontFamily: headingFont,
     fontWeight: 600,
     fontSize: defaultTheme.typography.pxToRem(18),
   },
