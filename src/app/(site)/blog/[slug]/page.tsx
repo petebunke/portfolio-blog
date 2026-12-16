@@ -5,6 +5,7 @@ import FilterBar from '@/blog/components/FilterBar';
 import Latest from '@/blog/components/Latest';
 import PostBody from '@/blog/post/PostBody';
 import PostMasthead from '@/blog/post/PostMasthead';
+import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import { imageUrl } from '@/lib/format';
 import { getAllPosts, getCategories, getPost } from '@/lib/posts';
 
@@ -24,7 +25,9 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return {};
-  const image = imageUrl(post.coverImageUrl, 1200);
+  const videoId = youtubeId(post.videoUrl);
+  const image =
+    imageUrl(post.coverImageUrl, 1200) ?? (videoId ? youtubeThumbnail(videoId) : null);
   return {
     title: post.title,
     description: post.excerpt,

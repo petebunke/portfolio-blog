@@ -1,4 +1,4 @@
-import { defineArrayMember, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 
 /** The rich-text editor used for post bodies. */
 export const blockContent = defineType({
@@ -42,6 +42,24 @@ export const blockContent = defineType({
         { name: 'alt', title: 'Alternative text', type: 'string' },
         { name: 'caption', title: 'Caption', type: 'string' },
       ],
+    }),
+    defineArrayMember({
+      name: 'youtube',
+      title: 'YouTube video',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'url',
+          title: 'YouTube link',
+          type: 'url',
+          validation: (r) => r.required(),
+        }),
+        defineField({ name: 'caption', title: 'Caption', type: 'string' }),
+      ],
+      preview: {
+        select: { title: 'caption', subtitle: 'url' },
+        prepare: ({ title, subtitle }) => ({ title: title || 'YouTube video', subtitle }),
+      },
     }),
   ],
 });

@@ -28,6 +28,22 @@ export const post = defineType({
       fields: [{ name: 'alt', title: 'Alternative text', type: 'string' }],
     }),
     defineField({
+      name: 'scrollCover',
+      title: 'Scroll cover image on hover',
+      type: 'boolean',
+      description:
+        'For tall, full-page website screenshots: the card shows the top of the image, and scrolls down to the bottom when you hover over it.',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'video',
+      title: 'YouTube video',
+      type: 'url',
+      description:
+        'Paste a YouTube link. The post page then shows the video (its thumbnail with a play button) in place of the cover image. If there is no cover image, cards use the video thumbnail too.',
+      validation: (r) => r.uri({ scheme: ['https', 'http'] }),
+    }),
+    defineField({
       name: 'category',
       type: 'reference',
       to: [{ type: 'category' }],

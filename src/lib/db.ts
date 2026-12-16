@@ -56,6 +56,8 @@ const SCHEMA = `
     excerpt         TEXT NOT NULL DEFAULT '',
     cover_image_url TEXT,
     cover_image_alt TEXT,
+    video_url       TEXT,
+    scroll_cover    INTEGER NOT NULL DEFAULT 0,
     category_id     TEXT REFERENCES categories(id) ON DELETE SET NULL,
     published_at    TEXT NOT NULL,
     featured        INTEGER NOT NULL DEFAULT 0,
@@ -94,6 +96,13 @@ export function getDb(): Database.Database {
   db.pragma('busy_timeout = 5000');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  // Databases created before a column existed get it added here.
+  const postColumns = new Set(
+    (db.prepare('PRAGMA table_info(posts)').all() as { name: string }[]).map((c) => c.name),
+  );
+  if (!postColumns.has('video_url')) db.exec('ALTER TABLE posts ADD COLUMN video_url TEXT');
+  if (!postColumns.has('scroll_cover'))
+    db.exec('ALTER TABLE posts ADD COLUMN scroll_cover INTEGER NOT NULL DEFAULT 0');
   return db;
 }
 
@@ -184,9 +193,11 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
 
     const insertPost = conn.prepare(
       `INSERT INTO posts (id, slug, title, excerpt, cover_image_url, cover_image_alt,
-                          category_id, published_at, featured, reading_minutes, body_json)
+                          video_url, scroll_cover, category_id, published_at, featured,
+                          reading_minutes, body_json)
        VALUES (@id, @slug, @title, @excerpt, @coverImageUrl, @coverImageAlt,
-               @categoryId, @publishedAt, @featured, @readingMinutes, @bodyJson)`,
+               @videoUrl, @scrollCover, @categoryId, @publishedAt, @featured,
+               @readingMinutes, @bodyJson)`,
     );
     const insertPostAuthor = conn.prepare(
       'INSERT OR IGNORE INTO post_authors (post_id, author_id, position) VALUES (?, ?, ?)',
@@ -204,6 +215,8 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
         excerpt: p.excerpt ?? '',
         coverImageUrl: p.coverImageUrl ?? null,
         coverImageAlt: p.coverImageAlt ?? null,
+        videoUrl: p.videoUrl?.trim() || null,
+        scrollCover: p.scrollCover ? 1 : 0,
         categoryId: p.categoryId && categoryIds.has(p.categoryId) ? p.categoryId : null,
         publishedAt: p.publishedAt,
         featured: p.featured ? 1 : 0,
@@ -254,6 +267,8 @@ type PostRow = {
   excerpt: string;
   cover_image_url: string | null;
   cover_image_alt: string | null;
+  video_url: string | null;
+  scroll_cover: number;
   published_at: string;
   featured: number;
   reading_minutes: number;
@@ -266,6 +281,7 @@ type PostRow = {
 
 const POST_COLUMNS = `
   p.id, p.slug, p.title, p.excerpt, p.cover_image_url, p.cover_image_alt,
+  p.video_url, p.scroll_cover,
   p.published_at, p.featured, p.reading_minutes,
   c.id AS category_id, c.slug AS category_slug, c.title AS category_title,
   c.description AS category_description
@@ -328,6 +344,8 @@ function toSummary(
     excerpt: row.excerpt,
     coverImageUrl: row.cover_image_url,
     coverImageAlt: row.cover_image_alt,
+    videoUrl: row.video_url,
+    scrollCover: row.scroll_cover === 1,
     publishedAt: row.published_at,
     featured: row.featured === 1,
     readingMinutes: row.reading_minutes,

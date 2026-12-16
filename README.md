@@ -101,6 +101,15 @@ Once the site is online, Sanity can tell it to sync every time you publish:
 
 Your site then updates within a few seconds of each publish.
 
+## Videos and tall screenshots
+
+Two optional fields on each post in the Studio:
+
+- **YouTube video**: paste a YouTube link. The post page then shows the video's thumbnail with a play button in place of the cover image, and the video plays right there when clicked. If the post has no cover image, its card uses the video thumbnail too.
+- **Scroll cover image on hover**: for tall, full-page website screenshots. The card shows the top of the image, scrolls smoothly to the bottom while you hover over it, and slides back to the top when you move away.
+
+To put more videos inside a post, click **+** in the body editor and choose **YouTube video**.
+
 ## Work experience, education and résumé PDF
 
 The **Work experience**, **Objective**, **Education** and **Summary of qualifications** sections at the bottom of the home page, and the **Download Résumé** button, come from the **Résumé** document in the Studio:

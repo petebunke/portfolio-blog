@@ -7,9 +7,12 @@ import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { imageUrl } from '@/lib/format';
+import { youtubeId } from '@/lib/youtube';
+import YouTubePlayer from '../media/YouTubePlayer';
 import type { PortableTextBlock, Tag } from '@/lib/types';
 
 type ImageBlock = { url?: string; alt?: string; caption?: string };
+type YouTubeBlock = { url?: string; caption?: string };
 
 // Maps Sanity's rich text onto MUI typography.
 const components: PortableTextComponents = {
@@ -73,10 +76,7 @@ const components: PortableTextComponents = {
       const href: string = value?.href ?? '#';
       const external = /^https?:\/\//.test(href);
       return (
-        <Link
-          href={href}
-          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        >
+        <Link href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
           {children}
         </Link>
       );
@@ -98,6 +98,24 @@ const components: PortableTextComponents = {
     ),
   },
   types: {
+    youtube: ({ value }: { value: YouTubeBlock }) => {
+      const id = youtubeId(value.url);
+      if (!id) return null;
+      return (
+        <Box component="figure" sx={{ mx: 0, my: 4 }}>
+          <YouTubePlayer id={id} title={value.caption || 'Video'} />
+          {value.caption && (
+            <Typography
+              component="figcaption"
+              variant="caption"
+              sx={{ display: 'block', mt: 1, color: 'text.secondary', textAlign: 'center' }}
+            >
+              {value.caption}
+            </Typography>
+          )}
+        </Box>
+      );
+    },
     image: ({ value }: { value: ImageBlock }) => {
       const src = imageUrl(value.url ?? null, 1600);
       if (!src) return null;
@@ -131,13 +149,7 @@ const components: PortableTextComponents = {
   },
 };
 
-export default function PostBody({
-  body,
-  tags,
-}: {
-  body: PortableTextBlock[];
-  tags: Tag[];
-}) {
+export default function PostBody({ body, tags }: { body: PortableTextBlock[]; tags: Tag[] }) {
   return (
     <Box component="article" sx={{ maxWidth: 720, width: '100%', mx: 'auto' }}>
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
