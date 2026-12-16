@@ -39,10 +39,11 @@ export default function SiteHeader() {
       <Reveal sx={{ flexShrink: 0, width: { xs: '100%', md: 'auto' }, maxWidth: 366 }}>
         <Box
           component="img"
-          src="/header-illustration.webp"
+          // Hosted on petebunke.com; to change it, replace that file.
+          src="https://petebunke.com/img/pete-bunke.png"
           alt=""
-          width={900}
-          height={386}
+          width={895}
+          height={378}
           sx={{
             display: 'block',
             width: { xs: '100%', md: 'auto' },

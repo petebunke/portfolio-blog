@@ -33,7 +33,8 @@ const SNAPSHOT_QUERY = /* groq */ `{
       url,
       size,
       "filename": originalFilename
-    }
+    },
+    resumeLink
   },
   "authors": *[_type == "author"] {
     "id": _id, name, "slug": slug.current, "avatarUrl": image.asset->url

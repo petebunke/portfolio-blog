@@ -75,6 +75,8 @@ export type Profile = {
   strengths: string[];
   /** The uploaded résumé PDF, if any. */
   resume: { url: string; size: number | null; filename: string | null } | null;
+  /** A résumé PDF hosted elsewhere; used instead of `resume` when set. */
+  resumeLink?: string | null;
 };
 
 /**

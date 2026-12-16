@@ -73,6 +73,14 @@ export const profile = defineType({
       description: 'Upload your résumé here. The site shows a "Download Résumé" button for it.',
       options: { accept: 'application/pdf' },
     }),
+    defineField({
+      name: 'resumeLink',
+      title: 'Résumé PDF link',
+      type: 'url',
+      description:
+        'Or link to a PDF hosted elsewhere, e.g. https://petebunke.com/assets/pb_resume.pdf. If both are filled in, this link is used.',
+      validation: (r) => r.uri({ scheme: ['https', 'http'] }),
+    }),
   ],
   // Pre-fill a new Résumé document with the content already on the site.
   initialValue: () => ({

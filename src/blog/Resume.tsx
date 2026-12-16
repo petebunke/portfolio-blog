@@ -21,22 +21,40 @@ function fileSize(bytes: number | null) {
  * Objective, Education and "Summary of qualifications" on the right.
  */
 export default function Resume({ profile }: { profile: Profile }) {
-  const { workExperience, objective, education, resume, strengths } = profile;
+  const { workExperience, objective, education, resume, resumeLink, strengths } = profile;
   // The right-hand column: Objective, Education and "Summary of qualifications".
-  const hasEducation = Boolean(objective || education || resume || strengths.length > 0);
+  const hasEducation = Boolean(
+    objective || education || resume || resumeLink || strengths.length > 0,
+  );
   if (workExperience.length === 0 && !hasEducation) return null;
 
   // Shown under "Summary of qualifications" (or on its own if that's empty).
-  const downloadButton = resume && (
+  // A linked PDF (hosted elsewhere) wins over one uploaded to Sanity.
+  const downloadButton = (resumeLink || resume) && (
     <Reveal sx={{ mt: strengths.length > 0 ? 4 : 0 }}>
-      <Button
-        variant="outlined"
-        // ?dl= makes Sanity's file server send it as a download.
-        href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
-        sx={{ whiteSpace: 'nowrap' }}
-      >
-        Download Résumé ({fileSize(resume.size)}PDF)
-      </Button>
+      {resumeLink ? (
+        // Opens in a new tab; the browser's PDF viewer has a download button.
+        <Button
+          variant="outlined"
+          href={resumeLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{ whiteSpace: 'nowrap' }}
+        >
+          Download Résumé (PDF)
+        </Button>
+      ) : (
+        resume && (
+          <Button
+            variant="outlined"
+            // ?dl= makes Sanity's file server send it as a download.
+            href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
+            sx={{ whiteSpace: 'nowrap' }}
+          >
+            Download Résumé ({fileSize(resume.size)}PDF)
+          </Button>
+        )
+      )}
     </Reveal>
   );
 

@@ -123,6 +123,7 @@ The **Work experience**, **Objective**, **Education** and **Summary of qualifica
 1. Open http://localhost:3000/studio and click **Résumé**, the first item in the content list.
 2. The first time, it's pre-filled with the text already on the site. Edit, add or drag jobs to reorder them. Work experience is shown in two columns, filled left to right, row by row.
 3. Upload your PDF in **Résumé PDF**. The button shows its size automatically, e.g. "Download Résumé (274 kB PDF)".
+   Or, to use a PDF hosted elsewhere, paste its address in **Résumé PDF link** instead. The link wins if both are filled in; it opens the PDF in a new tab, and the button reads "Download Résumé (PDF)".
 4. Click **Publish**.
 
 Until the Résumé document is published, the site shows the built-in text from `src/lib/profile-defaults.ts`, without a download button.
