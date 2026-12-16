@@ -17,12 +17,12 @@ function fileSize(bytes: number | null) {
 /**
  * One row split in half, lined up with the two "Related work" columns above:
  * "Work experience" on the left (in two columns, filled left to right) and
- * "Education" on the right.
+ * Objective, Education and "Summary of qualifications" on the right.
  */
 export default function Resume({ profile }: { profile: Profile }) {
-  const { workExperience, education, resume, strengths } = profile;
-  // The right-hand column: Education and "Summary".
-  const hasEducation = Boolean(education || resume || strengths.length > 0);
+  const { workExperience, objective, education, resume, strengths } = profile;
+  // The right-hand column: Objective, Education and "Summary of qualifications".
+  const hasEducation = Boolean(objective || education || resume || strengths.length > 0);
   if (workExperience.length === 0 && !hasEducation) return null;
 
   return (
@@ -60,9 +60,24 @@ export default function Resume({ profile }: { profile: Profile }) {
         )}
 
         {hasEducation && (
-          <Grid size={{ xs: 12, md: workExperience.length > 0 ? 6 : 12 }}>
+          <Grid
+            size={{ xs: 12, md: workExperience.length > 0 ? 6 : 12 }}
+            // Space between the sections in this column.
+            sx={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+          >
+            {objective && (
+              <Box>
+                <Typography variant="h2" gutterBottom>
+                  Objective
+                </Typography>
+                <Typography variant="body1" sx={{ mt: 4, color: 'text.secondary' }}>
+                  {objective}
+                </Typography>
+              </Box>
+            )}
+
             {(education || resume) && (
-              <>
+              <Box>
                 <Typography variant="h2" gutterBottom>
                   Education
                 </Typography>
@@ -95,13 +110,13 @@ export default function Resume({ profile }: { profile: Profile }) {
                     </Button>
                   )}
                 </Box>
-              </>
+              </Box>
             )}
 
             {strengths.length > 0 && (
-              <Box sx={{ mt: education || resume ? 8 : 0 }}>
+              <Box>
                 <Typography variant="h2" gutterBottom>
-                  Summary
+                  Summary of qualifications
                 </Typography>
                 <Box
                   component="ul"

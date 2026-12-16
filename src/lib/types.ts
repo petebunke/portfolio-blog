@@ -62,8 +62,10 @@ export type Education = {
 /** The résumé sections shown under the blog on the home page. */
 export type Profile = {
   workExperience: WorkExperience[];
+  /** The "Objective" paragraph. */
+  objective: string | null;
   education: Education | null;
-  /** The "Summary" list. */
+  /** The "Summary of qualifications" list. */
   strengths: string[];
   /** The uploaded résumé PDF, if any. */
   resume: { url: string; size: number | null; filename: string | null } | null;

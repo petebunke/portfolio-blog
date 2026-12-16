@@ -15,8 +15,7 @@ export const profile = defineType({
       name: 'workExperience',
       title: 'Work experience',
       type: 'array',
-      description:
-        'Shown in two columns, filled left to right, row by row. Drag to reorder.',
+      description: 'Shown in two columns, filled left to right, row by row. Drag to reorder.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -41,6 +40,12 @@ export const profile = defineType({
       ],
     }),
     defineField({
+      name: 'objective',
+      type: 'text',
+      rows: 3,
+      description: 'Shown above Education.',
+    }),
+    defineField({
       name: 'education',
       type: 'object',
       fields: [
@@ -56,7 +61,7 @@ export const profile = defineType({
     }),
     defineField({
       name: 'strengths',
-      title: 'Summary',
+      title: 'Summary of qualifications',
       type: 'array',
       description: 'One line each. Shown under Education.',
       of: [defineArrayMember({ type: 'string' })],
@@ -76,6 +81,7 @@ export const profile = defineType({
       _key: `job${i}`,
       ...job,
     })),
+    objective: defaultProfile.objective,
     education: {
       degree: defaultProfile.education?.degree,
       schools: defaultProfile.education?.schools,

@@ -22,6 +22,7 @@ const SNAPSHOT_QUERY = /* groq */ `{
       "role": coalesce(role, ""),
       "dates": coalesce(dates, "")
     }, []),
+    objective,
     "education": select(defined(education) => {
       "degree": coalesce(education.degree, ""),
       "schools": coalesce(education.schools, []),

@@ -393,8 +393,9 @@ export function readProfile(): Profile {
   return {
     ...defaultProfile,
     ...profile,
-    // A Résumé document saved before "Summary" existed has no list yet:
-    // show the built-in one until it's filled in.
+    // A Résumé document saved before these fields existed doesn't have them
+    // yet: show the built-in text until they're filled in.
+    objective: profile.objective ?? defaultProfile.objective,
     strengths: profile.strengths ?? defaultProfile.strengths,
   };
 }
