@@ -25,6 +25,20 @@ export default function Resume({ profile }: { profile: Profile }) {
   const hasEducation = Boolean(objective || education || resume || strengths.length > 0);
   if (workExperience.length === 0 && !hasEducation) return null;
 
+  // Shown under "Summary of qualifications" (or on its own if that's empty).
+  const downloadButton = resume && (
+    <Box sx={{ mt: strengths.length > 0 ? 4 : 0 }}>
+      <Button
+        variant="outlined"
+        // ?dl= makes Sanity's file server send it as a download.
+        href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
+        sx={{ whiteSpace: 'nowrap' }}
+      >
+        Download Résumé ({fileSize(resume.size)}PDF)
+      </Button>
+    </Box>
+  );
+
   return (
     <>
       <Divider />
@@ -76,38 +90,24 @@ export default function Resume({ profile }: { profile: Profile }) {
               </Box>
             )}
 
-            {(education || resume) && (
+            {education && (
               <Box>
                 <Typography variant="h2" gutterBottom>
                   Education
                 </Typography>
-                <Box sx={{ mt: 4 }}>
-                  {education && (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                      <Typography variant="h6" component="h3">
-                        {education.degree}
-                      </Typography>
-                      {education.schools.map((school) => (
-                        <Typography key={school} variant="body2" sx={{ color: 'text.secondary' }}>
-                          {school}
-                        </Typography>
-                      ))}
-                      {education.honors && (
-                        <Typography variant="caption" sx={{ mt: 1 }}>
-                          {education.honors}
-                        </Typography>
-                      )}
-                    </Box>
-                  )}
-                  {resume && (
-                    <Button
-                      variant="outlined"
-                      // ?dl= makes Sanity's file server send it as a download.
-                      href={`${resume.url}?dl=${encodeURIComponent(resume.filename ?? 'resume.pdf')}`}
-                      sx={{ mt: education ? 4 : 0, whiteSpace: 'nowrap' }}
-                    >
-                      Download Résumé ({fileSize(resume.size)}PDF)
-                    </Button>
+                <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Typography variant="h6" component="h3">
+                    {education.degree}
+                  </Typography>
+                  {education.schools.map((school) => (
+                    <Typography key={school} variant="body2" sx={{ color: 'text.secondary' }}>
+                      {school}
+                    </Typography>
+                  ))}
+                  {education.honors && (
+                    <Typography variant="caption" sx={{ mt: 1 }}>
+                      {education.honors}
+                    </Typography>
                   )}
                 </Box>
               </Box>
@@ -141,8 +141,11 @@ export default function Resume({ profile }: { profile: Profile }) {
                     </Typography>
                   ))}
                 </Box>
+                {downloadButton}
               </Box>
             )}
+
+            {strengths.length === 0 && downloadButton}
           </Grid>
         )}
       </Grid>
