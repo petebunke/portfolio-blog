@@ -3,9 +3,12 @@
 import NextLink from 'next/link';
 import { PortableText, type PortableTextComponents } from '@portabletext/react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { bodyFont } from '@/shared-theme/themePrimitives';
 import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
@@ -14,6 +17,7 @@ import type { PortableTextBlock, Tag } from '@/lib/types';
 
 type ImageBlock = { url?: string; alt?: string; caption?: string };
 type YouTubeBlock = { url?: string; caption?: string };
+type CtaButtonsBlock = { buttons?: { _key: string; label?: string; url?: string }[] };
 
 // Maps Sanity's rich text onto MUI typography.
 const components: PortableTextComponents = {
@@ -103,6 +107,39 @@ const components: PortableTextComponents = {
     ),
   },
   types: {
+    // A row of buttons, two per row (one per row on phones).
+    ctaButtons: ({ value }: { value: CtaButtonsBlock }) => {
+      const buttons = (value.buttons ?? []).filter((b) => b.label && b.url);
+      if (buttons.length === 0) return null;
+      return (
+        <Box
+          sx={{
+            my: 4,
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+            gap: 2,
+          }}
+        >
+          {buttons.map((b) => {
+            // Links to other sites open in a new tab; links within this site don't.
+            const external = /^(https?:)?\/\//.test(b.url!);
+            return (
+              <Button
+                key={b._key}
+                href={b.url!}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                variant="outlined"
+                size="large"
+                fullWidth
+                endIcon={external ? <ArrowOutwardRoundedIcon /> : <ArrowForwardRoundedIcon />}
+              >
+                {b.label}
+              </Button>
+            );
+          })}
+        </Box>
+      );
+    },
     youtube: ({ value }: { value: YouTubeBlock }) => {
       const id = youtubeId(value.url);
       if (!id) return null;

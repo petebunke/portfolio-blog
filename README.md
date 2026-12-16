@@ -110,6 +110,10 @@ Two optional fields on each post in the Studio:
 
 To put more videos inside a post, click **+** in the body editor and choose **YouTube video**.
 
+## Buttons linking to your work
+
+To add buttons anywhere in a post, such as "View live site" or "See the full case study", click **+** in the body editor and choose **Buttons**. Add as many buttons as you like to one row: they're shown two per row (one per row on phones). Each button needs a label and a link. Links to other sites open in a new tab; links to pages on this site (starting with `/`) don't.
+
 ## Work experience, education and résumé PDF
 
 The **Work experience**, **Objective**, **Education** and **Summary of qualifications** sections at the bottom of the home page, and the **Download Résumé** button, come from the **Résumé** document in the Studio:
