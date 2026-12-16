@@ -14,7 +14,6 @@ import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import ScrollingCover from '../media/ScrollingCover';
 import PlayBadge from '../media/PlayBadge';
 import { cardName, onCategoryNav } from '../categoryTransition';
-import { bodyFont } from '@/shared-theme/themePrimitives';
 import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
 import type { SearchProps } from './Search';
@@ -93,13 +92,7 @@ function PostCard({ post }: { post: PostSummary }) {
             <Typography gutterBottom variant="caption" component="div">
               {post.category?.title}
             </Typography>
-            {/* Card titles use the body font (Lato), not the heading font. */}
-            <Typography
-              gutterBottom
-              variant="h6"
-              component="h3"
-              sx={{ fontFamily: bodyFont, fontWeight: 700 }}
-            >
+            <Typography gutterBottom variant="h6" component="h3">
               {post.title}
             </Typography>
             <StyledTypography variant="body2" gutterBottom sx={{ color: 'text.secondary' }}>
