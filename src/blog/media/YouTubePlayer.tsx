@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import { youtubeThumbnail } from '@/lib/youtube';
 
@@ -12,6 +12,13 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
   const [playing, setPlaying] = useState(false);
   // Not every video has a full-size thumbnail; fall back to the smaller one.
   const [thumb, setThumb] = useState(youtubeThumbnail(id));
+
+  // Next.js keeps recently visited pages alive in the background so they
+  // come back instantly. Stop the video when its page is hidden, so it doesn't
+  // keep playing (or start again) on the page you went to.
+  useLayoutEffect(() => {
+    return () => setPlaying(false);
+  }, []);
 
   return (
     <Box
@@ -31,7 +38,7 @@ export default function YouTubePlayer({ id, title }: { id: string; title: string
           component="iframe"
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
           title={title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
         />

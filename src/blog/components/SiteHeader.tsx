@@ -37,10 +37,10 @@ export default function SiteHeader() {
       {/* Illustration, right-aligned above the search box */}
       <Box
         component="img"
-        src="/header-illustration.png"
+        src="/header-illustration.webp"
         alt=""
-        width={732}
-        height={300}
+        width={1292}
+        height={530}
         sx={{
           display: 'block',
           width: { xs: '100%', md: 'auto' },

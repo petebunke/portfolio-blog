@@ -1,6 +1,6 @@
 'use client';
 
-import { ViewTransition } from 'react';
+import { useRef, ViewTransition } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -12,6 +12,7 @@ import { styled } from '@mui/material/styles';
 import { imageUrl } from '@/lib/format';
 import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import ScrollingCover from '../media/ScrollingCover';
+import { scrollRevealSx, useScrollReveal } from '../useScrollReveal';
 import { cardName, enterClass, onCategoryNav } from '../categoryTransition';
 import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
@@ -108,8 +109,12 @@ function PostCard({ post }: { post: PostSummary }) {
 
 /** Two rows of 2 cards, then rows of 3. */
 function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
+  // Cards further down the page fade in as you scroll to them.
+  const gridRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(gridRef, [posts]);
+
   return (
-    <Grid container spacing={2} columns={12}>
+    <Grid ref={gridRef} container spacing={2} columns={12}>
       {posts.map((post, index) => (
         <Grid key={post.id} size={{ xs: 12, sm: 6, md: index < 4 ? 6 : 4 }}>
           {/* When switching category, a card on both pages glides to its new
@@ -121,9 +126,9 @@ function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
             exit={onCategoryNav('vt-out')}
             default="none"
           >
-            <div style={{ height: '100%' }}>
+            <Box data-reveal sx={{ height: '100%', ...scrollRevealSx }}>
               <PostCard post={post} />
-            </div>
+            </Box>
           </ViewTransition>
         </Grid>
       ))}
