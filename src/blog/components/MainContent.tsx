@@ -39,9 +39,13 @@ const StyledCard = styled(Card)(({ theme }) => ({
   padding: 0,
   height: '100%',
   backgroundColor: (theme.vars || theme).palette.background.paper,
+  // Every card rises slightly when hovered.
+  transition: 'transform 250ms ease, box-shadow 250ms ease',
   '&:hover': {
     backgroundColor: 'transparent',
     cursor: 'pointer',
+    transform: 'translateY(-4px)',
+    boxShadow: '0 10px 24px -12px rgba(0, 0, 0, 0.25)',
   },
 }));
 
@@ -66,8 +70,7 @@ const StyledTypography = styled(Typography)({
 
 // --- One card ----------------------------------------------------------------
 
-/** `lift`: the card rises slightly when hovered (used on the 3-across rows). */
-function PostCard({ post, lift = false }: { post: PostSummary; lift?: boolean }) {
+function PostCard({ post }: { post: PostSummary }) {
   const videoId = youtubeId(post.videoUrl);
   // No cover image? Use the video's thumbnail.
   const image =
@@ -75,20 +78,7 @@ function PostCard({ post, lift = false }: { post: PostSummary; lift?: boolean })
 
   return (
     <CardLink href={`/blog/${post.slug}`}>
-      <StyledCard
-        variant="outlined"
-        sx={
-          lift
-            ? {
-                transition: 'transform 250ms ease, box-shadow 250ms ease',
-                '&:hover': {
-                  transform: 'translateY(-4px)',
-                  boxShadow: '0 10px 24px -12px rgba(0, 0, 0, 0.25)',
-                },
-              }
-            : undefined
-        }
-      >
+      <StyledCard variant="outlined">
         {image && (
           <ScrollingCover src={image} alt={post.coverImageAlt ?? ''} scroll={post.scrollCover} />
         )}
@@ -135,7 +125,7 @@ function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
             default="none"
           >
             <Reveal sx={{ height: '100%' }}>
-              <PostCard post={post} lift={index >= 4} />
+              <PostCard post={post} />
             </Reveal>
           </ViewTransition>
         </Grid>
