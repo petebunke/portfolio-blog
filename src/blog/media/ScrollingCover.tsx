@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import CardMedia from '@mui/material/CardMedia';
 
 // How fast a tall screenshot scrolls past on hover, in pixels per second.
-const SPEED = 450;
+const SPEED = 330;
 // The longest a scroll may take, in seconds.
 const MAX_SECONDS = 8;
 
