@@ -32,10 +32,10 @@ const defaultTheme = createTheme();
 const customShadows: Shadows = [...defaultTheme.shadows];
 
 // The site name and main headings (h1, h2) use Greycliff CF extra bold, from
-// Adobe Fonts (loaded in src/app/layout.tsx). Everything else is Inter.
+// Adobe Fonts (loaded in src/app/layout.tsx). Everything else is Outfit.
 export const headingFont = '"greycliff-cf", sans-serif';
 // Body text.
-export const bodyFont = "'Inter Variable', Inter, sans-serif";
+export const bodyFont = "'Outfit Variable', Outfit, sans-serif";
 
 export const brand = {
   50: 'hsl(210, 100%, 95%)',
@@ -190,7 +190,7 @@ export const getDesignTokens = (mode: PaletteMode) => {
       },
     },
     typography: {
-      fontFamily: "'Inter Variable', Inter, sans-serif",
+      fontFamily: "'Outfit Variable', Outfit, sans-serif",
       h1: {
         fontFamily: headingFont,
         fontWeight: 800,
@@ -350,7 +350,7 @@ export const colorSchemes = {
 };
 
 export const typography = {
-  fontFamily: "'Inter Variable', Inter, sans-serif",
+  fontFamily: "'Outfit Variable', Outfit, sans-serif",
   h1: {
     fontFamily: headingFont,
     fontWeight: 800,
