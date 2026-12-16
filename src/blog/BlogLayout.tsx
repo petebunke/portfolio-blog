@@ -20,7 +20,7 @@ export default function BlogLayout({
       <Container
         maxWidth="lg"
         component="main"
-        sx={{ display: 'flex', flexDirection: 'column', my: { xs: 6, md: 10 }, gap: 4 }}
+        sx={{ display: 'flex', flexDirection: 'column', mt: { xs: 6, md: 10 }, mb: { xs: 4, md: 6 }, gap: 4 }}
       >
         {children}
       </Container>
