@@ -41,8 +41,8 @@ export default function SiteHeader() {
           component="img"
           src="/header-illustration.webp"
           alt=""
-          width={1292}
-          height={530}
+          width={900}
+          height={386}
           sx={{
             display: 'block',
             width: { xs: '100%', md: 'auto' },

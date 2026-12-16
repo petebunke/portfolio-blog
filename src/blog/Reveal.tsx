@@ -13,7 +13,7 @@ import Box, { type BoxProps } from '@mui/material/Box';
 // what's on screen right away, so the category animation isn't covered up.
 // Only things further down still fade in as you scroll.
 
-const STAGGER_MS = 70;
+const STAGGER_MS = 100;
 const MAX_STAGGER = 8;
 
 let firstLoadDone = false;
@@ -78,7 +78,7 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
 export const revealStyles = {
   '[data-reveal]': {
     transition:
-      'opacity 800ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+      'opacity 1200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 1200ms cubic-bezier(0.2, 0.8, 0.2, 1)',
   },
   '[data-reveal="hidden"]': { opacity: 0, transform: 'translateY(24px)' },
   '[data-reveal="instant"]': { transition: 'none' },
