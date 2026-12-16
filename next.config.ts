@@ -2,10 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // The build cache, which Next.js rewrites constantly while `npm run dev`
-  // runs. iCloud skips folders ending in ".nosync", so it doesn't sync (and
-  // trip over) this throwaway folder. Your actual project is still backed up.
-  distDir: '.next.nosync',
   cacheComponents: true,
   partialPrefetching: true,
   // `npm run dev:poll`: check files for real changes once a second instead of
