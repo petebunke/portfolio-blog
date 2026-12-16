@@ -2,11 +2,62 @@
 
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
+import { ViewTransition } from 'react';
 import Chip from '@mui/material/Chip';
+import { gray } from '@/shared-theme/themePrimitives';
+import { CATEGORY_NAV, onCategoryNav } from '../categoryTransition';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
 
-const inactiveChipSx = { backgroundColor: 'transparent', border: 'none' };
+/**
+ * One category link. The highlighted pill behind the active one is its own
+ * element, so when you switch category it can glide over to the new one.
+ */
+function CategoryChip({ href, label, active }: { href: string; label: string; active: boolean }) {
+  return (
+    <Box sx={{ position: 'relative', flexShrink: 0 }}>
+      {active && (
+        <ViewTransition name="category-pill" share={onCategoryNav('vt-pill')} default="none">
+          <Box
+            aria-hidden
+            sx={(theme) => ({
+              position: 'absolute',
+              inset: 0,
+              borderRadius: '999px',
+              border: '1px solid',
+              borderColor: gray[200],
+              backgroundColor: gray[100],
+              ...theme.applyStyles('dark', { borderColor: gray[700], backgroundColor: gray[800] }),
+            })}
+          />
+        </ViewTransition>
+      )}
+      {/* Each label glides too (the row moves down when a category title
+          appears), and stays on top of the pill as it passes underneath. */}
+      <ViewTransition
+        name={`chip-${href.replace(/[^a-zA-Z0-9_-]/g, '_')}`}
+        share={onCategoryNav('vt-chip')}
+        default="none"
+      >
+        <Chip
+          component={NextLink}
+          href={href}
+          transitionTypes={[CATEGORY_NAV]}
+          clickable
+          size="medium"
+          label={label}
+          aria-current={active ? 'page' : undefined}
+          sx={{
+            position: 'relative',
+            backgroundColor: 'transparent',
+            borderColor: 'transparent',
+            '&:hover': { backgroundColor: active ? 'transparent' : undefined },
+          }}
+        />
+      </ViewTransition>
+    </Box>
+  );
+}
 
 /**
  * The category chips + search box from the template, shared by
@@ -59,25 +110,13 @@ export default function FilterBar({
             overflow: 'auto',
           }}
         >
-          <Chip
-            component={NextLink}
-            href="/"
-            clickable
-            size="medium"
-            label="All categories"
-            aria-current={active === 'all' ? 'page' : undefined}
-            sx={active === 'all' ? undefined : inactiveChipSx}
-          />
+          <CategoryChip href="/" label="All categories" active={active === 'all'} />
           {categories.map((category) => (
-            <Chip
+            <CategoryChip
               key={category.id}
-              component={NextLink}
               href={`/category/${category.slug}`}
-              clickable
-              size="medium"
               label={category.title}
-              aria-current={active === category.slug ? 'page' : undefined}
-              sx={active === category.slug ? undefined : inactiveChipSx}
+              active={active === category.slug}
             />
           ))}
         </Box>
@@ -90,7 +129,11 @@ export default function FilterBar({
             overflow: 'auto',
           }}
         >
-          <Search {...search} id="search" />
+          <ViewTransition name="filter-search" share={onCategoryNav('vt-chip')} default="none">
+            <Box sx={{ width: '100%' }}>
+              <Search {...search} id="search" />
+            </Box>
+          </ViewTransition>
         </Box>
       </Box>
     </>

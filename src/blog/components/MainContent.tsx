@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewTransition } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -11,6 +12,7 @@ import { styled } from '@mui/material/styles';
 import { imageUrl } from '@/lib/format';
 import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import ScrollingCover from '../media/ScrollingCover';
+import { cardName, enterClass, onCategoryNav } from '../categoryTransition';
 import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
 import type { SearchProps } from './Search';
@@ -110,7 +112,19 @@ function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
     <Grid container spacing={2} columns={12}>
       {posts.map((post, index) => (
         <Grid key={post.id} size={{ xs: 12, sm: 6, md: index < 4 ? 6 : 4 }}>
-          <PostCard post={post} />
+          {/* When switching category, a card on both pages glides to its new
+              spot; the others fade out, and new ones rise in one by one. */}
+          <ViewTransition
+            name={cardName(post.id)}
+            share={onCategoryNav('vt-card-move')}
+            enter={onCategoryNav(enterClass(index + 1))}
+            exit={onCategoryNav('vt-out')}
+            default="none"
+          >
+            <div style={{ height: '100%' }}>
+              <PostCard post={post} />
+            </div>
+          </ViewTransition>
         </Grid>
       ))}
     </Grid>
@@ -140,12 +154,18 @@ export default function MainContent({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {heading && (
-        <div>
-          <Typography variant="h2" component="h1" gutterBottom>
-            {heading}
-          </Typography>
-          {description && <Typography>{description}</Typography>}
-        </div>
+        <ViewTransition
+          enter={onCategoryNav(enterClass(0))}
+          exit={onCategoryNav('vt-out')}
+          default="none"
+        >
+          <div>
+            <Typography variant="h2" component="h1" gutterBottom>
+              {heading}
+            </Typography>
+            {description && <Typography>{description}</Typography>}
+          </div>
+        </ViewTransition>
       )}
       <FilterBar categories={categories} active={activeCategory} search={search} />
       {posts.length > 0 ? (

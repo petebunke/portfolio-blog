@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { ViewTransition } from 'react';
 import type { Category, PostSummary } from '@/lib/types';
+import { enterClass, onCategoryNav } from './categoryTransition';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 
@@ -58,10 +60,7 @@ export default function Blog({
 
   const { featured, latest } = React.useMemo(() => {
     const filtered = query.trim() ? posts.filter((p) => matches(p, query)) : posts;
-    const ordered = [
-      ...filtered.filter((p) => p.featured),
-      ...filtered.filter((p) => !p.featured),
-    ];
+    const ordered = [...filtered.filter((p) => p.featured), ...filtered.filter((p) => !p.featured)];
     const grid = ordered.slice(0, FEATURED_COUNT);
     const inGrid = new Set(grid.map((p) => p.id));
     return { featured: grid, latest: filtered.filter((p) => !inGrid.has(p.id)) };
@@ -78,7 +77,13 @@ export default function Blog({
         posts={featured}
         emptyMessage={query.trim() ? `No posts match “${query.trim()}”.` : undefined}
       />
-      <Latest posts={latest} />
+      <ViewTransition
+        enter={onCategoryNav(enterClass(8))}
+        exit={onCategoryNav('vt-out')}
+        default="none"
+      >
+        <Latest posts={latest} />
+      </ViewTransition>
     </>
   );
 }

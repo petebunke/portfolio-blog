@@ -3,6 +3,8 @@
 import * as React from 'react';
 import Container from '@mui/material/Container';
 import CssBaseline from '@mui/material/CssBaseline';
+import GlobalStyles from '@mui/material/GlobalStyles';
+import { categoryTransitionStyles } from './categoryTransition';
 import AppTheme from '../shared-theme/AppTheme';
 import Footer from './components/Footer';
 import SiteHeader from './components/SiteHeader';
@@ -18,13 +20,14 @@ export default function BlogLayout({
   return (
     <AppTheme>
       <CssBaseline enableColorScheme />
+      <GlobalStyles styles={categoryTransitionStyles} />
       <Container
         maxWidth="lg"
         component="main"
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          mt: { xs: 6, md: 10 },
+          mt: { xs: 3, md: 4 },
           mb: { xs: 4, md: 6 },
           gap: 4,
         }}
