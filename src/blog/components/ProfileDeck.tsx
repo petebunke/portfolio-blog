@@ -9,22 +9,29 @@ const SINGLE = 'https://petebunke.com/img/pete-bunke-single.webp';
 
 // Timings, in milliseconds.
 const SLIDE = 700; // the cards sliding together or apart
-const FADE = 350; // the cards and the single portrait cross-fading
+const FADE = 250; // the back cards fading out as they finish stacking
 const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
-// Where the single portrait sits: from here to the right edge (fraction of the width).
-const SQUARE_LEFT = 0.6517;
+// The front figure is the single portrait image, whole and uncut. These place
+// it exactly over the front figure in the six-profile drawing (percent of the
+// drawing's size).
+const FRONT_LEFT = -0.5;
+const FRONT_TOP = -0.59;
+const FRONT_WIDTH = 35.08;
+// Where the portrait ends up: from here to the right edge (fraction of the width).
+const SQUARE_LEFT = (FRONT_LEFT + CARD_SHIFTS[0]) / 100;
 
 /**
- * The header illustration. Hover over it (or tap it on a phone) and the six
- * profiles slide right and stack like a deck of cards against the right
- * edge, then become the single portrait; move away (or tap again) and it plays in reverse.
+ * The header illustration. Hover over it (or tap it on a phone) and the front
+ * portrait slides right, gathering the other five behind it like a deck of
+ * cards against the right edge; move away (or tap again) and it plays in
+ * reverse.
  *
  * start="spread" (default) starts as the six profiles; start="stacked" starts
  * as the single portrait and splays out into the six on hover or tap.
  */
 export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | 'stacked' }) {
   const [active, setActive] = useState(false);
-  // True once the stack has finished turning into the single portrait. Then
+  // True once the deck has finished stacking. Then
   // only the portrait's own square responds to the pointer, not the whole
   // six-profile rectangle.
   const [settled, setSettled] = useState(start === 'stacked');
@@ -34,12 +41,16 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
   // again, wait until it leaves the whole illustration before hovering can
   // stack it again (otherwise it would stack right back under the mouse).
   const armed = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const stacked = start === 'spread' ? active : !active;
   const square = stacked && settled;
 
   const set = (a: boolean) => {
     setActive(a);
     setSettled(false);
+    clearTimeout(timer.current);
+    const willStack = start === 'spread' ? a : !a;
+    if (willStack) timer.current = setTimeout(() => setSettled(true), SLIDE);
   };
   // Whether the pointer is over the part that currently responds to it.
   const inside = (e: React.PointerEvent | React.MouseEvent) => {
@@ -90,90 +101,74 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
         // The area that responds to the pointer (shows the hand cursor).
         '& .hit': { position: 'absolute', inset: 0, cursor: 'pointer' },
         '&[data-square="true"] .hit': { left: `${SQUARE_LEFT * 100}%` },
-        // Spread out (also how the cards move when opening): the back cards fade
-        // in and the portrait fades out over the front figure, then the cards
-        // slide apart.
+        // Spread out (also how the cards move when opening): the back cards
+        // fade back in as everything slides apart.
         '& .card': {
           inset: 0,
           width: '100%',
           height: '100%',
           opacity: 1,
-          transition: `transform ${SLIDE}ms ${ease} ${FADE - 100}ms, opacity ${FADE}ms ease`,
+          transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease`,
         },
-        '& .card.front': { transition: `transform ${SLIDE}ms ${ease} ${FADE - 100}ms` },
-        // The single portrait, sized and placed where the front figure ends
-        // up: against the right edge.
-        '& .single': {
-          left: `${SQUARE_LEFT * 100}%`,
-          top: '-0.59%',
-          width: '35.08%',
+        '& .front': {
+          left: `${FRONT_LEFT}%`,
+          top: `${FRONT_TOP}%`,
+          width: `${FRONT_WIDTH}%`,
           height: 'auto',
+          transition: `transform ${SLIDE}ms ${ease}`,
+        },
+
+        // Stacked (and how it moves when closing): the front portrait slides
+        // right over the others, gathering them behind it against the right
+        // edge. The back cards end hidden behind it, and fade out just as they
+        // arrive so no stray edge is left peeking out.
+        '&[data-stacked="true"] .card': {
           opacity: 0,
-          transition: `opacity ${FADE}ms ease`,
+          transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease ${SLIDE - FADE}ms`,
         },
 
-        // Stacked (and how it moves when closing): the front figure slides right
-        // over the others, gathering them into a stack at the right edge, then
-        // the single portrait fades in on top of it. The front figure stays
-        // solid underneath until the portrait has fully appeared, so the
-        // drawing never goes lighter halfway through the fade.
-        '&[data-stacked="true"]': {
-          '& .card': {
-            opacity: 0,
-            transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease ${SLIDE - 200}ms`,
-          },
-          '& .card.front': {
-            transition: `transform ${SLIDE}ms ${ease}, opacity 0ms linear ${SLIDE - 100 + FADE}ms`,
-          },
-          '& .single': { opacity: 1, transition: `opacity ${FADE}ms ease ${SLIDE - 100}ms` },
-        },
-
-        // Reduced motion: a quick cross-fade, no sliding.
+        // Reduced motion: no sliding; the back cards fade and the portrait
+        // moves straight to its spot.
         '@media (prefers-reduced-motion: reduce)': {
           '& .card, &[data-stacked="true"] .card': {
             transform: 'none !important',
-            transition: 'opacity 250ms ease !important',
+            transition: `opacity ${FADE}ms ease !important`,
           },
-          '& .card.front': { transition: 'none !important' },
-          '&[data-stacked="true"] .card.front': {
-            transition: 'opacity 0ms linear 250ms !important',
-          },
-          '& .single, &[data-stacked="true"] .single': {
-            transition: 'opacity 250ms ease !important',
-          },
+          '& .front': { transition: 'none !important' },
         },
       }}
     >
       {/* Back cards first, so each sits under the one in front of it. */}
-      {CARD_CLIPS.map((_, k) => k)
+      {CARD_CLIPS.map((_, i) => i + 1)
         .reverse()
         .map((k) => (
           <Box
             component="img"
             key={k}
-            className={k === 0 ? 'card front' : 'card'}
+            className="card"
             src={SIX}
             alt=""
             width={1200}
             height={510}
             draggable={false}
             style={{
-              clipPath: CARD_CLIPS[k],
-              // Stacked, each card has slid right until it meets the right edge.
+              clipPath: CARD_CLIPS[k - 1],
               transform: stacked ? `translateX(${CARD_SHIFTS[k]}%)` : undefined,
             }}
           />
         ))}
       <Box
         component="img"
-        className="single"
+        className="front"
         src={SINGLE}
         alt=""
         width={421}
         height={520}
         draggable={false}
-
-        onTransitionEnd={(e) => e.propertyName === 'opacity' && setSettled(stacked)}
+        style={{
+          // translateX percentages are of the portrait's own width.
+          transform: stacked ? `translateX(${(CARD_SHIFTS[0] / FRONT_WIDTH) * 100}%)` : undefined,
+        }}
       />
       <div className="hit" />
     </Box>
