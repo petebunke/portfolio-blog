@@ -4,8 +4,8 @@ import { useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import { CARD_CLIPS, CARD_SHIFTS } from './profileDeckShapes';
 
-const SIX = '/profile/six.webp';
-const SINGLE = '/profile/single.webp';
+const SIX = 'https://petebunke.com/img/pete-bunke-six.webp';
+const SINGLE = 'https://petebunke.com/img/pete-bunke-single.webp';
 
 // Timings, in milliseconds.
 const SLIDE = 700; // the cards sliding together or apart
