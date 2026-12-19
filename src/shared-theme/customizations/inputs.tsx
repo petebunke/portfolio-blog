@@ -367,6 +367,12 @@ export const inputsCustomizations: Components<Theme> = {
     styleOverrides: {
       root: {
         border: 'none',
+        // iPhones and iPads zoom the whole page in when you tap a text field
+        // whose text is under 16px, and don't zoom back out. 16px on touch
+        // screens keeps the page still.
+        '@media (pointer: coarse)': {
+          fontSize: '16px',
+        },
       },
       input: {
         '&::placeholder': {
