@@ -10,10 +10,6 @@ const SINGLE = 'https://petebunke.com/img/pete-bunke-single.webp';
 // Timings, in milliseconds.
 const SLIDE = 700; // the cards sliding together or apart
 const FADE = 250; // the back cards fading out as they finish stacking
-// The back cards finish fading this long before the slide ends, so the last,
-// slowest frames move only the portrait (nothing else left to draw).
-const FADE_EARLY = 150;
-const FADE_DELAY = SLIDE - FADE - FADE_EARLY;
 // Starts moving right away and settles gently (a steeper ease-in sat almost
 // still for the first ~170 ms, which read as lag).
 const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
@@ -37,26 +33,30 @@ const SQUARE_LEFT = (FRONT_LEFT + CARD_SHIFTS[0]) / 100;
  */
 export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | 'stacked' }) {
   const [active, setActive] = useState(false);
-  // When the deck last started stacking. Once it has finished, only the
-  // portrait's own square responds to the pointer, not the whole six-profile
-  // rectangle. Kept out of React state so nothing re-renders as the slide ends.
-  const stackedAt = useRef(start === 'stacked' ? -Infinity : Infinity);
+  // True once the deck has finished stacking. Then
+  // only the portrait's own square responds to the pointer, not the whole
+  // six-profile rectangle.
+  const [settled, setSettled] = useState(start === 'stacked');
   // Mice use hover; touch screens and pens use taps.
   const pointer = useRef('mouse');
   // After the mouse leaves the portrait's square and the deck spreads out
   // again, wait until it leaves the whole illustration before hovering can
   // stack it again (otherwise it would stack right back under the mouse).
   const armed = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const stacked = start === 'spread' ? active : !active;
+  const square = stacked && settled;
 
   const set = (a: boolean) => {
     setActive(a);
+    setSettled(false);
+    clearTimeout(timer.current);
     const willStack = start === 'spread' ? a : !a;
-    stackedAt.current = willStack ? performance.now() : Infinity;
+    if (willStack) timer.current = setTimeout(() => setSettled(true), SLIDE);
   };
   // Whether the pointer is over the part that currently responds to it.
   const inside = (e: React.PointerEvent | React.MouseEvent) => {
-    if (performance.now() - stackedAt.current < SLIDE) return true;
+    if (!square) return true;
     const r = e.currentTarget.getBoundingClientRect();
     return e.clientX >= r.left + r.width * SQUARE_LEFT;
   };
@@ -74,6 +74,7 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
     <Box
       aria-hidden
       data-stacked={stacked}
+      data-square={square}
       onPointerDown={(e) => (pointer.current = e.pointerType)}
       onPointerEnter={onMouseMove}
       onPointerMove={onMouseMove}
@@ -107,20 +108,8 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
           willChange: 'transform, opacity',
         },
         // The area that responds to the pointer (shows the hand cursor).
-        // It shrinks to the portrait's square once the deck has stacked. Done
-        // with a delayed transform rather than a re-render, so no layout or
-        // paint lands on the animation's last frames.
-        '& .hit': {
-          position: 'absolute',
-          inset: 0,
-          cursor: 'pointer',
-          transformOrigin: 'right',
-          transition: 'transform 0s',
-        },
-        '&[data-stacked="true"] .hit': {
-          transform: `scaleX(${1 - SQUARE_LEFT})`,
-          transition: `transform 0s linear ${SLIDE}ms`,
-        },
+        '& .hit': { position: 'absolute', inset: 0, cursor: 'pointer' },
+        '&[data-square="true"] .hit': { left: `${SQUARE_LEFT * 100}%` },
         // Spread out (also how the cards move when opening): the back cards
         // fade back in as everything slides apart.
         '& .card': {
@@ -128,8 +117,7 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
           width: '100%',
           height: '100%',
           opacity: 1,
-          visibility: 'visible',
-          transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease, visibility 0s`,
+          transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease`,
         },
         '& .front': {
           left: `${FRONT_LEFT}%`,
@@ -141,24 +129,19 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
 
         // Stacked (and how it moves when closing): the front portrait slides
         // right over the others, gathering them behind it against the right
-        // edge. The back cards fade out as they arrive so no stray edge is left
-        // peeking out, then are hidden outright so the browser stops drawing
-        // them, all before the slide's slow final frames.
+        // edge. The back cards end hidden behind it, and fade out just as they
+        // arrive so no stray edge is left peeking out.
         '&[data-stacked="true"] .card': {
           opacity: 0,
-          visibility: 'hidden',
-          transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease ${FADE_DELAY}ms, visibility 0s linear ${FADE_DELAY + FADE}ms`,
+          transition: `transform ${SLIDE}ms ${ease}, opacity ${FADE}ms ease ${SLIDE - FADE}ms`,
         },
 
         // Reduced motion: no sliding; the back cards fade and the portrait
         // moves straight to its spot.
         '@media (prefers-reduced-motion: reduce)': {
-          '& .card': {
+          '& .card, &[data-stacked="true"] .card': {
             transform: 'none !important',
-            transition: `opacity ${FADE}ms ease, visibility 0s !important`,
-          },
-          '&[data-stacked="true"] .card': {
-            transition: `opacity ${FADE}ms ease, visibility 0s linear ${FADE}ms !important`,
+            transition: `opacity ${FADE}ms ease !important`,
           },
           '& .front': { transition: 'none !important' },
         },
