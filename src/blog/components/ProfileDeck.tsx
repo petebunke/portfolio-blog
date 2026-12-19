@@ -10,7 +10,9 @@ const SINGLE = 'https://petebunke.com/img/pete-bunke-single.webp';
 // Timings, in milliseconds.
 const SLIDE = 700; // the cards sliding together or apart
 const FADE = 250; // the back cards fading out as they finish stacking
-const ease = 'cubic-bezier(0.65, 0, 0.35, 1)';
+// Starts moving right away and settles gently (a steeper ease-in sat almost
+// still for the first ~170 ms, which read as lag).
+const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
 // The front figure is the single portrait image, whole and uncut. These place
 // it exactly over the front figure in the six-profile drawing (percent of the
 // drawing's size).
@@ -88,6 +90,10 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
         maxWidth: 366,
         aspectRatio: '1200 / 510',
         flexShrink: 0,
+        // Keep the sliding cards' (clipped-away) image boxes from counting as
+        // page content: without this the page grows wider on every frame of the
+        // animation, and the browser re-lays out and repaints the whole page.
+        overflow: 'clip',
         userSelect: 'none',
         WebkitTapHighlightColor: 'transparent',
         // The drawing's white background blends into the page's background.
@@ -97,6 +103,9 @@ export default function ProfileDeck({ start = 'spread' }: { start?: 'spread' | '
           display: 'block',
           pointerEvents: 'none',
           WebkitUserDrag: 'none',
+          // Give each image its own GPU layer up front, so the slide starts on
+          // the very first frame instead of after the browser sets layers up.
+          willChange: 'transform, opacity',
         },
         // The area that responds to the pointer (shows the hand cursor).
         '& .hit': { position: 'absolute', inset: 0, cursor: 'pointer' },
