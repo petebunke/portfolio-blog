@@ -49,7 +49,6 @@ const SNAPSHOT_QUERY = /* groq */ `{
       "coverImageAlt": mainImage.alt,
       "coverImageLink": mainImage.link,
       "videoUrl": video,
-      scrollCover,
       "categoryId": category._ref,
       "tagIds": tags[]._ref,
       "authorIds": authors[]._ref,

@@ -5,13 +5,13 @@ import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
+import CardMedia from '@mui/material/CardMedia';
 import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
 import { imageUrl } from '@/lib/format';
 import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
-import ScrollingCover from '../media/ScrollingCover';
 import PlayBadge from '../media/PlayBadge';
 import { cardName, onCategoryNav } from '../categoryTransition';
 import type { Category, PostSummary } from '@/lib/types';
@@ -82,7 +82,17 @@ function PostCard({ post }: { post: PostSummary }) {
       <StyledCard variant="outlined">
         {image && (
           <Box sx={{ position: 'relative', '.MuiCard-root:hover & .play': { bgcolor: '#ff0033' } }}>
-            <ScrollingCover src={image} alt={post.coverImageAlt ?? ''} scroll={post.scrollCover} />
+            <CardMedia
+              component="img"
+              alt={post.coverImageAlt ?? ''}
+              image={image}
+              sx={{
+                aspectRatio: '16 / 9',
+                objectFit: 'cover',
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+              }}
+            />
             {/* Videos get a play button, so you can tell at a glance. */}
             {videoId && <PlayBadge small />}
           </Box>

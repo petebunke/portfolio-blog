@@ -39,8 +39,6 @@ export type PostSummary = {
   coverImageLink: string | null;
   /** A YouTube link; shown as the playable featured image on the post page. */
   videoUrl: string | null;
-  /** Scroll the card image from top to bottom on hover (tall screenshots). */
-  scrollCover: boolean;
   category: Category | null;
   tags: Tag[];
   authors: Author[];
@@ -104,7 +102,6 @@ export type ContentSnapshot = {
     coverImageAlt?: string | null;
     coverImageLink?: string | null;
     videoUrl?: string | null;
-    scrollCover?: boolean | null;
     categoryId?: string | null;
     tagIds?: string[] | null;
     authorIds?: string[] | null;

@@ -57,7 +57,6 @@ const SCHEMA = `
     cover_image_alt TEXT,
     cover_image_link TEXT,
     video_url       TEXT,
-    scroll_cover    INTEGER NOT NULL DEFAULT 0,
     category_id     TEXT REFERENCES categories(id) ON DELETE SET NULL,
     published_at    TEXT NOT NULL,
     featured        INTEGER NOT NULL DEFAULT 0,
@@ -112,8 +111,6 @@ export function getDb(): Database.Database {
   if (!postColumns.has('cover_image_link'))
     db.exec('ALTER TABLE posts ADD COLUMN cover_image_link TEXT');
   if (!postColumns.has('video_url')) db.exec('ALTER TABLE posts ADD COLUMN video_url TEXT');
-  if (!postColumns.has('scroll_cover'))
-    db.exec('ALTER TABLE posts ADD COLUMN scroll_cover INTEGER NOT NULL DEFAULT 0');
   return db;
 }
 
@@ -203,10 +200,10 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
 
     const insertPost = conn.prepare(
       `INSERT INTO posts (id, slug, title, excerpt, cover_image_url, cover_image_alt,
-                          cover_image_link, video_url, scroll_cover, category_id, published_at, featured,
+                          cover_image_link, video_url, category_id, published_at, featured,
                           reading_minutes, body_json)
        VALUES (@id, @slug, @title, @excerpt, @coverImageUrl, @coverImageAlt,
-               @coverImageLink, @videoUrl, @scrollCover, @categoryId, @publishedAt, @featured,
+               @coverImageLink, @videoUrl, @categoryId, @publishedAt, @featured,
                @readingMinutes, @bodyJson)`,
     );
     const insertPostAuthor = conn.prepare(
@@ -227,7 +224,6 @@ export function replaceContent(snapshot: ContentSnapshot, source: string) {
         coverImageAlt: p.coverImageAlt ?? null,
         coverImageLink: p.coverImageLink?.trim() || null,
         videoUrl: p.videoUrl?.trim() || null,
-        scrollCover: p.scrollCover ? 1 : 0,
         categoryId: p.categoryId && categoryIds.has(p.categoryId) ? p.categoryId : null,
         publishedAt: p.publishedAt,
         featured: p.featured ? 1 : 0,
@@ -278,7 +274,6 @@ type PostRow = {
   cover_image_alt: string | null;
   cover_image_link: string | null;
   video_url: string | null;
-  scroll_cover: number;
   published_at: string;
   featured: number;
   reading_minutes: number;
@@ -291,7 +286,7 @@ type PostRow = {
 
 const POST_COLUMNS = `
   p.id, p.slug, p.title, p.excerpt, p.cover_image_url, p.cover_image_alt, p.cover_image_link,
-  p.video_url, p.scroll_cover,
+  p.video_url,
   p.published_at, p.featured, p.reading_minutes,
   c.id AS category_id, c.slug AS category_slug, c.title AS category_title,
   c.description AS category_description
@@ -356,7 +351,6 @@ function toSummary(
     coverImageAlt: row.cover_image_alt,
     coverImageLink: row.cover_image_link,
     videoUrl: row.video_url,
-    scrollCover: row.scroll_cover === 1,
     publishedAt: row.published_at,
     featured: row.featured === 1,
     readingMinutes: row.reading_minutes,

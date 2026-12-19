@@ -101,12 +101,11 @@ Once the site is online, Sanity can tell it to sync every time you publish:
 
 Your site then updates within a few seconds of each publish.
 
-## Videos and tall screenshots
+## Videos
 
-Two optional fields on each post in the Studio:
+An optional field on each post in the Studio:
 
 - **YouTube video**: paste a YouTube link. The post page then shows the video's thumbnail with a play button in place of the cover image, and the video plays right there when clicked. If the post has no cover image, its card uses the video thumbnail too.
-- **Scroll cover image on hover**: for tall, full-page website screenshots. The card shows the top of the image, scrolls smoothly to the bottom while you hover over it (taller images take longer, up to 8 seconds), and slides back to the top when you move away.
 
 To put more videos inside a post, click **+** in the body editor and choose **YouTube video**.
 
@@ -201,6 +200,15 @@ One-time setup:
    - Leave **drafts** off, so only publishing starts a deploy.
 
 The `/api/sync` webhook described above is for hosts with a disk; on Vercel it answers with an error explaining to use the Deploy Hook instead. If Sanity can't be reached during a build, that deploy fails and the previous one stays live.
+
+### Old petebunke.com addresses (assets.petebunke.com)
+
+Your files and old pages live on your cPanel hosting at `assets.petebunke.com`. Any address this site doesn't have itself is fetched from there, while the address bar keeps showing petebunke.com. So `petebunke.com/assets/intel-digital-readiness.pdf` and `petebunke.com/ucremail/` keep working after the domain moves to Vercel.
+
+- The site's own pages always come first; only addresses that would otherwise be "not found" go to the assets server.
+- Folders get a trailing slash (`/ucremail` becomes `/ucremail/`), because old pages load their images and CSS relative to the folder.
+- The rule is in `next.config.ts` (files) and `src/proxy.ts` (folders). To use a different assets server, change the address in both.
+- To take an old page down, delete it from the assets folder; its address then shows "not found".
 
 ## Notes
 

@@ -38,14 +38,6 @@ export const post = defineType({
       ],
     }),
     defineField({
-      name: 'scrollCover',
-      title: 'Scroll cover image on hover',
-      type: 'boolean',
-      description:
-        'For tall, full-page website screenshots: the card shows the top of the image, and scrolls down to the bottom when you hover over it.',
-      initialValue: false,
-    }),
-    defineField({
       name: 'video',
       title: 'YouTube video',
       type: 'url',

@@ -77,8 +77,6 @@ export default function PostMasthead({ post }: { post: Post }) {
                   width: `calc(100% + ${CROP * 2}px)`,
                   height: `calc(100% + ${CROP * 2}px)`,
                   objectFit: 'cover',
-                  // Tall website screenshots show their top.
-                  objectPosition: post.scrollCover ? 'top' : 'center',
                   display: 'block',
                 }}
               />
