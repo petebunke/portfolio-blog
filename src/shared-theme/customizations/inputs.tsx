@@ -386,6 +386,10 @@ export const inputsCustomizations: Components<Theme> = {
     styleOverrides: {
       input: {
         padding: 0,
+        // No separate focus ring on the text itself (the field draws one), and
+        // no native iOS search-field styling.
+        outline: 'none',
+        WebkitAppearance: 'none',
       },
       root: ({ theme }) => ({
         padding: '8px 12px',
@@ -398,7 +402,11 @@ export const inputsCustomizations: Components<Theme> = {
           borderColor: gray[400],
         },
         [`&.${outlinedInputClasses.focused}`]: {
-          outline: `3px solid ${alpha(brand[500], 0.5)}`,
+          // A box-shadow ring rather than an outline: some iPhone browsers
+          // draw outlines with square corners, but a shadow always follows the
+          // field's rounded corners.
+          outline: 'none',
+          boxShadow: `0 0 0 3px ${alpha(brand[500], 0.5)}`,
           borderColor: brand[400],
         },
         ...theme.applyStyles('dark', {

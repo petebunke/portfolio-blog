@@ -85,7 +85,6 @@ export default function FilterBar({
           flexDirection: 'row',
           gap: 1,
           width: { xs: '100%', md: 'fit-content' },
-          overflow: 'auto',
         }}
       >
         <Search {...search} id="search-mobile" />
@@ -98,7 +97,6 @@ export default function FilterBar({
           justifyContent: 'space-between',
           alignItems: { xs: 'start', md: 'center' },
           gap: 4,
-          overflow: 'auto',
         }}
       >
         <Box
@@ -108,6 +106,10 @@ export default function FilterBar({
             display: 'inline-flex',
             flexDirection: 'row',
             gap: 3,
+            // The category row scrolls sideways on its own when it doesn't fit.
+            // (The search boxes' wrappers don't clip, so the search field's
+            // focus ring isn't cut off into square corners.)
+            maxWidth: '100%',
             overflow: 'auto',
           }}
         >
@@ -127,7 +129,6 @@ export default function FilterBar({
             flexDirection: 'row',
             gap: 1,
             width: { xs: '100%', md: 'fit-content' },
-            overflow: 'auto',
           }}
         >
           <ViewTransition name="filter-search" share={onCategoryNav('vt-chip')} default="none">
