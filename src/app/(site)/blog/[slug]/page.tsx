@@ -8,6 +8,7 @@ import PostMasthead from '@/blog/post/PostMasthead';
 import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import { imageUrl } from '@/lib/format';
 import { getAllPosts, getCategories, getPost } from '@/lib/posts';
+import { site } from '@/lib/site';
 
 const RELATED_COUNT = 4;
 
@@ -26,13 +27,16 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
   const post = await getPost(slug);
   if (!post) return {};
   const videoId = youtubeId(post.videoUrl);
-  const image =
-    imageUrl(post.coverImageUrl, 1200) ?? (videoId ? youtubeThumbnail(videoId) : null);
+  const image = imageUrl(post.coverImageUrl, 1200) ?? (videoId ? youtubeThumbnail(videoId) : null);
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: 'article',
+      siteName: site.name,
+      locale: 'en_US',
+      url: `/blog/${post.slug}`,
       title: post.title,
       description: post.excerpt,
       publishedTime: post.publishedAt,

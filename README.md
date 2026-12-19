@@ -128,6 +128,13 @@ The **Work experience**, **Objective**, **Education** and **Summary of qualifica
 
 Until the Résumé document is published, the site shows the built-in text from `src/lib/profile-defaults.ts`, without a download button.
 
+## Search engines and analytics
+
+- **Title, description and keywords** are set in `src/lib/site.ts` (`title`, `seoDescription`, `keywords`, `jobTitles`, `alternateNames`, `location`). The home page also tells search engines who you are with structured data built from those fields.
+- **Sitemap and robots.txt** are generated at `/sitemap.xml` and `/robots.txt`, listing every post, category and tag. Submit `https://<your-domain>/sitemap.xml` in Google Search Console.
+- **Google Analytics 4** uses the `gaId` in `src/lib/site.ts`. It loads only on the live site, not while you run `npm run dev`, and never in the Studio. Set `gaId` to `''` to turn it off.
+- **Your domain** for links in previews and search results comes from Vercel automatically. To use a different one, set `NEXT_PUBLIC_SITE_URL`.
+
 ## Commands
 
 | Command | What it does |
@@ -158,7 +165,7 @@ src/
     post/                  PostMasthead and PostBody (the post page)
   shared-theme/            The MUI template's theme, unchanged
   lib/
-    site.ts                Blog name, tagline and URL: edit these
+    site.ts                Name, tagline, page title, search keywords, analytics ID and URL: edit these
     db.ts                  SQLite tables, reading and writing
     sync.ts                Sanity → SQLite sync
     seed-data.ts           Demo posts
@@ -168,7 +175,7 @@ sanity.config.ts           Studio settings
 ```
 
 **Common edits:**
-- **Blog name, tagline and URL:** `src/lib/site.ts`
+- **Name, tagline, page title, search keywords, analytics ID and URL:** `src/lib/site.ts`
 - **Footer links and newsletter box:** `src/blog/components/Footer.tsx`
 - **Colors and fonts:** `src/shared-theme/themePrimitives.ts`
 - **Light mode only:** the site always uses the light color scheme. The dark scheme is still defined in `src/shared-theme/themePrimitives.ts` if you ever want it back.

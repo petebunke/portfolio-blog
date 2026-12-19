@@ -16,16 +16,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/tag/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const tag = (await getTags()).find((t) => t.slug === slug);
-  return tag ? { title: `#${tag.title}` } : {};
+  return tag ? { title: `#${tag.title}`, alternates: { canonical: `/tag/${slug}` } } : {};
 }
 
 export default async function TagPage({ params }: PageProps<'/tag/[slug]'>) {
   const { slug } = await params;
-  const [posts, categories, tags] = await Promise.all([
-    getAllPosts(),
-    getCategories(),
-    getTags(),
-  ]);
+  const [posts, categories, tags] = await Promise.all([getAllPosts(), getCategories(), getTags()]);
   const tag = tags.find((t) => t.slug === slug);
   if (!tag) notFound();
 

@@ -10,16 +10,20 @@ export const instant = false;
 export async function generateStaticParams() {
   const categories = await getCategories();
   // Next.js needs at least one entry here; unknown slugs show the 404 page.
-  return categories.length > 0
-    ? categories.map((c) => ({ slug: c.slug }))
-    : [{ slug: '__none__' }];
+  return categories.length > 0 ? categories.map((c) => ({ slug: c.slug })) : [{ slug: '__none__' }];
 }
 
-export async function generateMetadata({ params }: PageProps<'/category/[slug]'>): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<'/category/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const category = (await getCategories()).find((c) => c.slug === slug);
   return category
-    ? { title: category.title, description: category.description ?? undefined }
+    ? {
+        title: category.title,
+        description: category.description ?? undefined,
+        alternates: { canonical: `/category/${slug}` },
+      }
     : {};
 }
 

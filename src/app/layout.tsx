@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
-import { site } from '@/lib/site';
+import { site, siteOpenGraph } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.name, template: `%s · ${site.name}` },
-  description: site.description,
+  title: { default: site.title, template: `%s · ${site.name}` },
+  description: site.seoDescription,
+  keywords: site.keywords,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
   alternates: { types: { 'application/rss+xml': '/rss.xml' } },
+  openGraph: siteOpenGraph,
+  twitter: { card: 'summary_large_image', title: site.title, description: site.seoDescription },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
