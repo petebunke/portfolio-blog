@@ -8,11 +8,12 @@ const SIX = 'https://petebunke.com/img/pete-bunke-six.webp';
 const SINGLE = 'https://petebunke.com/img/pete-bunke-single.webp';
 
 // Timings, in milliseconds.
-const SLIDE = 700; // the cards sliding together or apart
-const FADE = 250; // the back cards fading out as they finish stacking
-// Starts moving right away and settles gently (a steeper ease-in sat almost
-// still for the first ~170 ms, which read as lag).
-const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const SLIDE = 750; // the cards sliding together or apart
+const FADE = 200; // the back cards fading out as they finish stacking
+// An even ease-in-out: eases in and out by the same amount. Curves with a long
+// gentle finish spend their last ~40% creeping a pixel or so per frame, which
+// reads as the drawing ticking into place rather than gliding.
+const ease = 'cubic-bezier(0.45, 0, 0.55, 1)';
 // The front figure is the single portrait image, whole and uncut. These place
 // it exactly over the front figure in the six-profile drawing (percent of the
 // drawing's size).
