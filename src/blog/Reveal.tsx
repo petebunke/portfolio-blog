@@ -32,18 +32,50 @@ function revealInOrder(els: HTMLElement[]) {
     });
 }
 
-// Safety net: at the very bottom of the page, nothing further can scroll into
-// view, so show anything still waiting.
+// Safety net, checked as you scroll (and when the window resizes): anything
+// still waiting that has reached the screen (or that you've scrolled past)
+// fades in, even if the browser didn't report it coming into view. iPhones can
+// miss those reports when the page suddenly gets shorter (a search with the
+// keyboard open). And at the very bottom of the page, where nothing further
+// can scroll into view, everything still waiting fades in.
 let bottomListener = false;
-function revealAllAtBottom() {
-  if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return;
-  const waiting = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="hidden"]'));
-  waiting.forEach((el) => {
-    observer?.unobserve(el);
-    eagerObserver?.unobserve(el);
+let checkQueued = false;
+function revealArrived() {
+  if (checkQueued) return;
+  checkQueued = true;
+  requestAnimationFrame(() => {
+    checkQueued = false;
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const waiting = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-reveal="hidden"]'),
+    ).filter(
+      (el) =>
+        el.offsetParent !== null &&
+        // Not mid-way through a fresh start (those fade in a moment later).
+        !replaying.has(el) &&
+        (atBottom || el.getBoundingClientRect().top < window.innerHeight * 0.85),
+    );
+    if (waiting.length === 0) return;
+    waiting.forEach((el) => {
+      observer?.unobserve(el);
+      eagerObserver?.unobserve(el);
+    });
+    revealInOrder(waiting);
   });
-  revealInOrder(waiting.filter((el) => el.offsetParent !== null));
 }
+/** Fade in anything waiting that's now on screen (e.g. after the page's content changed). */
+export function revealOnScreen() {
+  revealArrived();
+}
+function listenForArrivals() {
+  if (bottomListener) return;
+  bottomListener = true;
+  window.addEventListener('scroll', revealArrived, { passive: true });
+  window.addEventListener('resize', revealArrived, { passive: true });
+}
+// Pieces hidden by replayReveal() that are about to fade in on their own.
+const replaying = new Set<HTMLElement>();
 
 function makeObserver(rootMargin: string) {
   const io = new IntersectionObserver(
@@ -111,7 +143,14 @@ export function replayReveal(from: HTMLElement) {
   els
     .filter((el) => !onScreen.includes(el))
     .forEach((el) => (observer ??= makeObserver('0px 0px -15% 0px')).observe(el));
-  requestAnimationFrame(() => requestAnimationFrame(() => revealInOrder(onScreen)));
+  onScreen.forEach((el) => replaying.add(el));
+  listenForArrivals();
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      onScreen.forEach((el) => replaying.delete(el));
+      revealInOrder(onScreen);
+    }),
+  );
 }
 
 // A link (the logo) asked for the next listing page to fade in afresh.
@@ -170,10 +209,7 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       }
       firstLoadBatch.push(el);
     } else {
-      if (!bottomListener) {
-        bottomListener = true;
-        window.addEventListener('scroll', revealAllAtBottom, { passive: true });
-      }
+      listenForArrivals();
       const io = getObserver(el);
       io.observe(el);
       observing = io;

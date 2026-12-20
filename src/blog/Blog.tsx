@@ -5,6 +5,7 @@ import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 import { useResetOnVisit } from './components/Search';
+import { revealOnScreen } from './Reveal';
 
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
@@ -66,6 +67,12 @@ export default function Blog({
   }
   // Visiting the page again through a link starts the search over.
   useResetOnVisit(() => setQuery(initialQuery));
+
+  // Search results change how long the page is, moving what's below them
+  // (like the résumé) into view: fade in whatever arrived.
+  React.useEffect(() => {
+    revealOnScreen();
+  }, [query]);
 
   const { featured, latest } = React.useMemo(() => {
     const filtered = query.trim() ? posts.filter((p) => matches(p, query)) : posts;
