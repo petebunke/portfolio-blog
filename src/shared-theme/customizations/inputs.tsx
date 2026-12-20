@@ -405,8 +405,9 @@ export const inputsCustomizations: Components<Theme> = {
           // A box-shadow ring rather than an outline: some iPhone browsers
           // draw outlines with square corners, but a shadow always follows the
           // field's rounded corners.
+          // Kept subtle: a blue border with a faint glow around it.
           outline: 'none',
-          boxShadow: `0 0 0 3px ${alpha(brand[500], 0.5)}`,
+          boxShadow: `0 0 0 3px ${alpha(brand[500], 0.12)}`,
           borderColor: brand[400],
         },
         ...theme.applyStyles('dark', {
