@@ -10,7 +10,7 @@ import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
 import ImageLink from '../media/ImageLink';
-import Reveal, { replayReveal } from '../Reveal';
+import Reveal, { isFirstLoad, replayReveal } from '../Reveal';
 import type { Post } from '@/lib/types';
 
 // Pixels trimmed off each edge of the cover image.
@@ -45,8 +45,10 @@ export default function PostMasthead({ post }: { post: Post }) {
   // (A ref, not an id: pages visited earlier stay in the document, hidden.)
   const header = useRef<HTMLElement>(null);
   useEffect(() => {
-    // Then fade in what's now on screen, as if the page had just loaded.
-    if (startAtArticle(header.current)) replayReveal();
+    const jumped = startAtArticle(header.current);
+    // Then fade the post in, as if the page had just loaded. (On a first load
+    // it already does.)
+    if (header.current && (jumped || !isFirstLoad())) replayReveal(header.current);
   }, [post.slug]);
 
   return (

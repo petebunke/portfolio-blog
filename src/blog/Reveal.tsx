@@ -68,6 +68,11 @@ function getObserver(el: HTMLElement) {
   return (observer ??= makeObserver('0px 0px -15% 0px'));
 }
 
+/** Whether the page is still in its first load (not reached by a link within the site). */
+export function isFirstLoad() {
+  return !firstLoadDone;
+}
+
 function isOnScreen(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   return r.top < window.innerHeight && r.bottom > 0;
@@ -76,16 +81,21 @@ function isOnScreen(el: HTMLElement) {
 /**
  * Start the page's fade-ins over from where it's scrolled to now, as on a
  * first load: what's on screen fades in one piece after another, and what's
- * further down waits until you scroll to it. For a page that has just jumped
- * to a new scroll position (a post page on a phone opening at the article),
- * where the fade-ins were decided before the jump.
+ * further down waits until you scroll to it. For a post page reached by a link
+ * within the site (which otherwise shows what's on screen right away), and
+ * one that has just jumped to a new scroll position (on a phone, opening at
+ * the article), where the fade-ins were decided before the jump.
  */
-export function replayReveal() {
+export function replayReveal(from: HTMLElement) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Only the current page's pieces (pages visited earlier stay in the
-  // document, hidden), and not the ones above the screen.
+  // document, hidden), from `from` onward (not the site header, which is the
+  // same on every page), and not the ones above the screen.
   const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
-    (el) => el.offsetParent !== null && el.getBoundingClientRect().bottom > 0,
+    (el) =>
+      el.offsetParent !== null &&
+      (from.contains(el) || from.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      el.getBoundingClientRect().bottom > 0,
   );
   els.forEach((el) => {
     observer?.unobserve(el);
