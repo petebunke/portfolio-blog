@@ -18,7 +18,6 @@ const MAX_STAGGER = 8;
 
 let firstLoadDone = false;
 let observer: IntersectionObserver | null = null;
-let eagerObserver: IntersectionObserver | null = null;
 let firstLoadBatch: HTMLElement[] = [];
 
 /** Fade in a group of elements, top to bottom, left to right. */
@@ -32,72 +31,74 @@ function revealInOrder(els: HTMLElement[]) {
     });
 }
 
-// Safety net, checked as you scroll (and when the window resizes): anything
-// still waiting that has reached the screen (or that you've scrolled past)
-// fades in, even if the browser didn't report it coming into view. iPhones can
-// miss those reports when the page suddenly gets shorter (a search with the
-// keyboard open). And at the very bottom of the page, where nothing further
-// can scroll into view, everything still waiting fades in.
-let bottomListener = false;
+// What's actually visible: on phones, the part of the window not covered by
+// the on-screen keyboard (browsers otherwise count the area behind it as on
+// screen, so things would fade in where you can't see them).
+function visibleArea() {
+  const vv = window.visualViewport;
+  return vv ? { top: vv.offsetTop, height: vv.height } : { top: 0, height: window.innerHeight };
+}
+
+// Things just below the fold on first load start fading in the moment they
+// appear; the rest wait until they're a good way into view (past the bottom
+// 15% of what's visible) so you actually see them fade in.
+const eager = new WeakSet<HTMLElement>();
+// Pieces hidden by replayReveal() that are about to fade in on their own.
+const replaying = new Set<HTMLElement>();
+
+/**
+ * Fades in everything waiting that has come into view (or that you've
+ * scrolled past). Run when the browser reports something coming into view,
+ * and also on every scroll, resize, keyboard opening or closing, and search,
+ * because iPhones can miss those reports (when a search suddenly shortens the
+ * page with the keyboard open). At the very bottom of the page, where nothing
+ * further can scroll into view, everything still waiting fades in.
+ */
 let checkQueued = false;
 function revealArrived() {
   if (checkQueued) return;
   checkQueued = true;
   requestAnimationFrame(() => {
     checkQueued = false;
+    const view = visibleArea();
     const atBottom =
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    const waiting = Array.from(
+      window.scrollY + view.top + view.height >= document.documentElement.scrollHeight - 2;
+    const arrived = Array.from(
       document.querySelectorAll<HTMLElement>('[data-reveal="hidden"]'),
-    ).filter(
-      (el) =>
-        el.offsetParent !== null &&
-        // Not mid-way through a fresh start (those fade in a moment later).
-        !replaying.has(el) &&
-        (atBottom || el.getBoundingClientRect().top < window.innerHeight * 0.85),
-    );
-    if (waiting.length === 0) return;
-    waiting.forEach((el) => {
-      observer?.unobserve(el);
-      eagerObserver?.unobserve(el);
+    ).filter((el) => {
+      if (el.offsetParent === null || replaying.has(el)) return false;
+      if (atBottom) return true;
+      const line = view.top + view.height * (eager.has(el) ? 1 : 0.85);
+      return el.getBoundingClientRect().top < line;
     });
-    revealInOrder(waiting);
+    if (arrived.length === 0) return;
+    arrived.forEach((el) => observer?.unobserve(el));
+    revealInOrder(arrived);
   });
 }
-/** Fade in anything waiting that's now on screen (e.g. after the page's content changed). */
+/** Fade in anything waiting that's now in view (e.g. after the page's content changed). */
 export function revealOnScreen() {
   revealArrived();
 }
+let listening = false;
 function listenForArrivals() {
-  if (bottomListener) return;
-  bottomListener = true;
-  window.addEventListener('scroll', revealArrived, { passive: true });
-  window.addEventListener('resize', revealArrived, { passive: true });
+  if (listening) return;
+  listening = true;
+  const opts = { passive: true };
+  window.addEventListener('scroll', revealArrived, opts);
+  window.addEventListener('resize', revealArrived, opts);
+  window.visualViewport?.addEventListener('resize', revealArrived, opts);
+  window.visualViewport?.addEventListener('scroll', revealArrived, opts);
 }
-// Pieces hidden by replayReveal() that are about to fade in on their own.
-const replaying = new Set<HTMLElement>();
 
-function makeObserver(rootMargin: string) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      const arriving = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-      arriving.forEach((el) => io.unobserve(el));
-      revealInOrder(arriving);
-    },
-    { rootMargin },
+/** Watches for waiting pieces coming into view (the check above decides). */
+function watch(el: HTMLElement) {
+  if (!firstLoadDone && el.getBoundingClientRect().top < window.innerHeight * 1.6) eager.add(el);
+  observer ??= new IntersectionObserver(
+    (entries) => entries.some((e) => e.isIntersecting) && revealArrived(),
   );
-  return io;
-}
-
-/**
- * Things just below the fold on load (the next row) start fading in the
- * moment they appear. Things further down wait until they're a good way into
- * view (past the bottom 15% of the window) so you actually see them fade in.
- */
-function getObserver(el: HTMLElement) {
-  const justBelowFold = !firstLoadDone && el.getBoundingClientRect().top < window.innerHeight * 1.6;
-  if (justBelowFold) return (eagerObserver ??= makeObserver('0px'));
-  return (observer ??= makeObserver('0px 0px -15% 0px'));
+  observer.observe(el);
+  listenForArrivals();
 }
 
 /** Whether the page is still in its first load (not reached by a link within the site). */
@@ -131,7 +132,6 @@ export function replayReveal(from: HTMLElement) {
   );
   els.forEach((el) => {
     observer?.unobserve(el);
-    eagerObserver?.unobserve(el);
     // Hide instantly (no fade-out), then fade in from there.
     el.style.transition = 'none';
     el.style.transitionDelay = '';
@@ -140,11 +140,8 @@ export function replayReveal(from: HTMLElement) {
   void document.body.offsetHeight;
   els.forEach((el) => (el.style.transition = ''));
   const onScreen = els.filter(isOnScreen);
-  els
-    .filter((el) => !onScreen.includes(el))
-    .forEach((el) => (observer ??= makeObserver('0px 0px -15% 0px')).observe(el));
+  els.filter((el) => !onScreen.includes(el)).forEach(watch);
   onScreen.forEach((el) => replaying.add(el));
-  listenForArrivals();
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       onScreen.forEach((el) => replaying.delete(el));
@@ -195,7 +192,7 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       el.dataset.reveal = 'instant';
       return;
     }
-    let observing: IntersectionObserver | null = null;
+    let watching = false;
     if (!firstLoadDone && isOnScreen(el)) {
       // On first load, everything on screen (even if only partly) fades in
       // together, one after another, once the page has painted.
@@ -209,15 +206,15 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
       }
       firstLoadBatch.push(el);
     } else {
-      listenForArrivals();
-      const io = getObserver(el);
-      io.observe(el);
-      observing = io;
+      watch(el);
+      watching = true;
     }
     // Anything appearing more than a moment after the first load comes from
     // navigating within the site.
     if (!firstLoadDone) setTimeout(() => (firstLoadDone = true), 1000);
-    return () => observing?.unobserve(el);
+    return () => {
+      if (watching) observer?.unobserve(el);
+    };
   }, []);
 
   return (
