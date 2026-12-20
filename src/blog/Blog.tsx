@@ -9,21 +9,26 @@ import { useResetOnVisit } from './components/Search';
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
 
+// Splits text into lowercase words (letters and digits; "AI-built" is "ai" and "built").
+const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/**
+ * Whether a post matches the search: every word you type has to be the start
+ * of a word in the post's title, summary, category, tags or authors. So "test"
+ * finds "test" and "testing" but not "latest", and still filters as you type
+ * ("Inte" finds "Intel").
+ */
 function matches(post: PostSummary, query: string) {
-  const haystack = [
-    post.title,
-    post.excerpt,
-    post.category?.title,
-    ...post.tags.map((t) => t.title),
-    ...post.authors.map((a) => a.name),
-  ]
-    .join(' ')
-    .toLowerCase();
-  return query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((word) => haystack.includes(word));
+  const postWords = words(
+    [
+      post.title,
+      post.excerpt,
+      post.category?.title,
+      ...post.tags.map((t) => t.title),
+      ...post.authors.map((a) => a.name),
+    ].join(' '),
+  );
+  return words(query).every((q) => postWords.some((w) => w.startsWith(q)));
 }
 
 /**
