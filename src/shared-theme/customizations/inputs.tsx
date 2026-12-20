@@ -409,7 +409,7 @@ export const inputsCustomizations: Components<Theme> = {
           // halo's corners round out by its own width, so a thin one hugs the
           // field instead of looking like a soft drop shadow.)
           outline: 'none',
-          boxShadow: `0 0 0 2px ${alpha(brand[500], 0.15)}`,
+          boxShadow: `0 0 0 1px ${alpha(brand[500], 0.2)}`,
           borderColor: brand[400],
         },
         ...theme.applyStyles('dark', {
