@@ -215,3 +215,18 @@ Your files and old pages live on your cPanel hosting at `assets.petebunke.com`. 
 - Built on Next.js 16 with Cache Components. Pages are prebuilt and cached; a sync through `/api/sync` refreshes them, and they also refresh on their own at least hourly.
 - Posts only show once their **Published at** date has passed, and only after the next sync.
 - The template lists `markdown-to-jsx` as a dependency, but the blog template doesn't use it. Post bodies use Sanity's rich text instead, so it isn't installed.
+
+## Site icon (favicon)
+
+The "PB" icon comes in every size browsers and phones ask for:
+
+| File | Used for |
+| --- | --- |
+| `src/app/favicon.ico` | Browser tabs in older browsers (16, 32 and 48px in one file) |
+| `src/app/icon.svg` | Browser tabs in modern browsers (sharp at any size) |
+| `src/app/apple-icon.png` | iPhone/iPad home screen (180px, square; iOS rounds the corners) |
+| `public/icon-192.png`, `public/icon-512.png` | Android home screen, installing the site as an app |
+| `public/icon-maskable-512.png` | Android, when it crops icons into circles or other shapes |
+| `src/app/manifest.ts` | Lists the Android icons (served as `/manifest.webmanifest`) |
+
+Next.js adds the `<link>` tags to every page automatically. To change the icon, replace these files with new ones of the same names and sizes.
