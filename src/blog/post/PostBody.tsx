@@ -14,6 +14,7 @@ import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
 import ImageLink from '../media/ImageLink';
+import Reveal from '../Reveal';
 import type { PortableTextBlock, Tag } from '@/lib/types';
 
 type ImageBlock = { url?: string; alt?: string; caption?: string; link?: string };
@@ -21,7 +22,7 @@ type YouTubeBlock = { url?: string; caption?: string };
 type CtaButtonsBlock = { buttons?: { _key: string; label?: string; url?: string }[] };
 
 // Maps Sanity's rich text onto MUI typography.
-const components: PortableTextComponents = {
+const baseComponents: PortableTextComponents = {
   block: {
     normal: ({ children }) => (
       <Typography variant="body1" component="p" sx={{ mb: 2.5, lineHeight: 1.75 }}>
@@ -210,39 +211,60 @@ const components: PortableTextComponents = {
   },
 };
 
+// Each paragraph, heading, list, image, video and button row fades in as it
+// comes into view, like the cards on the home page.
+type Renderer = (props: never) => React.ReactNode;
+function fadeIn(group: object | undefined) {
+  if (!group) return undefined;
+  return Object.fromEntries(
+    Object.entries(group).map(([name, Render]) => [
+      name,
+      (props: never) => <Reveal>{(Render as Renderer)(props)}</Reveal>,
+    ]),
+  );
+}
+const components: PortableTextComponents = {
+  ...baseComponents,
+  block: fadeIn(baseComponents.block) as PortableTextComponents['block'],
+  list: fadeIn(baseComponents.list) as PortableTextComponents['list'],
+  types: fadeIn(baseComponents.types) as PortableTextComponents['types'],
+};
+
 export default function PostBody({ body, tags }: { body: PortableTextBlock[]; tags: Tag[] }) {
   return (
     <Box component="article" sx={{ maxWidth: 720, width: '100%', mx: 'auto' }}>
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       <PortableText value={body as any} components={components} />
       {tags.length > 0 && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 1,
-            alignItems: 'center',
-            mt: 6,
-            pt: 3,
-            borderTop: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="body2" sx={{ fontWeight: 'medium', mr: 1 }}>
-            Tags
-          </Typography>
-          {tags.map((tag) => (
-            <Chip
-              key={tag.id}
-              component={NextLink}
-              href={`/tag/${tag.slug}`}
-              clickable
-              size="small"
-              variant="outlined"
-              label={`#${tag.title}`}
-            />
-          ))}
-        </Box>
+        <Reveal>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+              alignItems: 'center',
+              mt: 6,
+              pt: 3,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 'medium', mr: 1 }}>
+              Tags
+            </Typography>
+            {tags.map((tag) => (
+              <Chip
+                key={tag.id}
+                component={NextLink}
+                href={`/tag/${tag.slug}`}
+                clickable
+                size="small"
+                variant="outlined"
+                label={`#${tag.title}`}
+              />
+            ))}
+          </Box>
+        </Reveal>
       )}
     </Box>
   );

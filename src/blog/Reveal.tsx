@@ -73,6 +73,37 @@ function isOnScreen(el: HTMLElement) {
   return r.top < window.innerHeight && r.bottom > 0;
 }
 
+/**
+ * Start the page's fade-ins over from where it's scrolled to now, as on a
+ * first load: what's on screen fades in one piece after another, and what's
+ * further down waits until you scroll to it. For a page that has just jumped
+ * to a new scroll position (a post page on a phone opening at the article),
+ * where the fade-ins were decided before the jump.
+ */
+export function replayReveal() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Only the current page's pieces (pages visited earlier stay in the
+  // document, hidden), and not the ones above the screen.
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
+    (el) => el.offsetParent !== null && el.getBoundingClientRect().bottom > 0,
+  );
+  els.forEach((el) => {
+    observer?.unobserve(el);
+    eagerObserver?.unobserve(el);
+    // Hide instantly (no fade-out), then fade in from there.
+    el.style.transition = 'none';
+    el.style.transitionDelay = '';
+    el.dataset.reveal = 'hidden';
+  });
+  void document.body.offsetHeight;
+  els.forEach((el) => (el.style.transition = ''));
+  const onScreen = els.filter(isOnScreen);
+  els
+    .filter((el) => !onScreen.includes(el))
+    .forEach((el) => (observer ??= makeObserver('0px 0px -15% 0px')).observe(el));
+  requestAnimationFrame(() => requestAnimationFrame(() => revealInOrder(onScreen)));
+}
+
 export default function Reveal({ children, ...props }: BoxProps & { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
