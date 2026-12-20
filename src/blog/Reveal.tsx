@@ -31,12 +31,30 @@ function revealInOrder(els: HTMLElement[]) {
     });
 }
 
-// What's actually visible: on phones, the part of the window not covered by
-// the on-screen keyboard (browsers otherwise count the area behind it as on
-// screen, so things would fade in where you can't see them).
+// What's actually visible. On phones the on-screen keyboard covers the bottom
+// of the window, but browsers still count the area behind it as on screen,
+// so things would fade in where you can't see them. Some report the smaller
+// visible area (visualViewport); iPhones may not, so while you're typing in a
+// text field on a touch screen, the bottom half of the window counts as
+// covered by the keyboard.
+function isTyping() {
+  const el = document.activeElement;
+  return (
+    window.matchMedia('(pointer: coarse)').matches &&
+    el instanceof HTMLElement &&
+    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+  );
+}
+// Set once the browser has shown that it reports the keyboard (the visible
+// area shrank); from then on its report is trusted instead of the estimate.
+let reportsKeyboard = false;
 function visibleArea() {
   const vv = window.visualViewport;
-  return vv ? { top: vv.offsetTop, height: vv.height } : { top: 0, height: window.innerHeight };
+  const top = vv ? vv.offsetTop : 0;
+  let height = vv ? vv.height : window.innerHeight;
+  if (height < window.innerHeight * 0.75) reportsKeyboard = true;
+  else if (!reportsKeyboard && isTyping()) height = window.innerHeight * 0.5;
+  return { top, height };
 }
 
 // Things just below the fold on first load start fading in the moment they
@@ -89,6 +107,8 @@ function listenForArrivals() {
   window.addEventListener('resize', revealArrived, opts);
   window.visualViewport?.addEventListener('resize', revealArrived, opts);
   window.visualViewport?.addEventListener('scroll', revealArrived, opts);
+  // The keyboard closing (leaving a text field) uncovers the bottom of the page.
+  window.addEventListener('focusout', () => setTimeout(revealArrived, 300));
 }
 
 /** Watches for waiting pieces coming into view (the check above decides). */
