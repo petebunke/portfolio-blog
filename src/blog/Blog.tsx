@@ -4,6 +4,7 @@ import * as React from 'react';
 import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
+import { useResetOnVisit } from './components/Search';
 
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
@@ -58,6 +59,8 @@ export default function Blog({
     setLastInitial(initialQuery);
     setQuery(initialQuery);
   }
+  // Visiting the page again through a link starts the search over.
+  useResetOnVisit(() => setQuery(initialQuery));
 
   const { featured, latest } = React.useMemo(() => {
     const filtered = query.trim() ? posts.filter((p) => matches(p, query)) : posts;

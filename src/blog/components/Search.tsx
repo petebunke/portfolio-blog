@@ -7,6 +7,37 @@ import InputAdornment from '@mui/material/InputAdornment';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
+// Whether the page about to be shown was reached by clicking a link (rather
+// than the browser's Back or Forward button). Pages visited earlier stay
+// loaded in the background, search text included.
+let linkNav = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'click',
+    (e) => {
+      if ((e.target as Element | null)?.closest?.('a[href]')) linkNav = true;
+    },
+    true,
+  );
+}
+
+/**
+ * Calls `reset` whenever the page is shown after clicking a link to it, so its
+ * search starts empty. Back and Forward keep what you'd typed.
+ */
+export function useResetOnVisit(reset: () => void) {
+  const latest = React.useRef(reset);
+  React.useEffect(() => {
+    latest.current = reset;
+  });
+  React.useEffect(() => {
+    if (!linkNav) return;
+    latest.current();
+    // Every search box on the new page gets to see it, then it's used up.
+    setTimeout(() => (linkNav = false));
+  }, []);
+}
+
 export type SearchProps = {
   /** When given, the search filters the current page as you type. */
   value?: string;
@@ -21,6 +52,7 @@ export type SearchProps = {
 export function Search({ value, onChange, id = 'search' }: SearchProps) {
   const router = useRouter();
   const [draft, setDraft] = React.useState('');
+  useResetOnVisit(() => setDraft(''));
   const live = onChange !== undefined;
 
   return (
