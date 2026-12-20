@@ -6,7 +6,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { site } from '@/lib/site';
 import ProfileDeck from './ProfileDeck';
-import Reveal from '../Reveal';
+import Reveal, { requestReplay } from '../Reveal';
 
 /** Name, tagline and illustration at the top of every page. */
 export default function SiteHeader() {
@@ -32,7 +32,16 @@ export default function SiteHeader() {
           gutterBottom
           sx={{ '& a': { color: 'inherit', textDecoration: 'none' } }}
         >
-          <NextLink href="/">{site.heading}</NextLink>
+          <NextLink
+            href="/"
+            onClick={() => {
+              // The home page fades in afresh (already there: back to the top first).
+              if (isHome) window.scrollTo({ top: 0, behavior: 'instant' });
+              requestReplay({ samePage: isHome });
+            }}
+          >
+            {site.heading}
+          </NextLink>
         </Typography>
         <Typography>{site.description}</Typography>
       </Reveal>

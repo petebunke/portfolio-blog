@@ -1,6 +1,6 @@
 'use client';
 
-import { ViewTransition } from 'react';
+import { useRef, ViewTransition } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -17,7 +17,7 @@ import { cardName, onCategoryNav } from '../categoryTransition';
 import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
 import type { SearchProps } from './Search';
-import Reveal from '../Reveal';
+import Reveal, { useReplayRoot } from '../Reveal';
 
 // --- Styles from the MUI template --------------------------------------------
 
@@ -172,8 +172,12 @@ export default function MainContent({
   /** Shown under the cards (e.g. "Related work"); fades along with them. */
   children?: React.ReactNode;
 }) {
+  // Clicking the logo makes the home page fade in afresh.
+  const root = useRef<HTMLDivElement>(null);
+  useReplayRoot(root);
+
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <Box ref={root} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* The category title. Every listing page has this slot (empty and
           taking no space on the home page), so switching category can always
           animate between the old and new one. */}

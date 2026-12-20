@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import Box, { type BoxProps } from '@mui/material/Box';
 
 // Fade-in on load and on scroll.
@@ -112,6 +112,34 @@ export function replayReveal(from: HTMLElement) {
     .filter((el) => !onScreen.includes(el))
     .forEach((el) => (observer ??= makeObserver('0px 0px -15% 0px')).observe(el));
   requestAnimationFrame(() => requestAnimationFrame(() => revealInOrder(onScreen)));
+}
+
+// A link (the logo) asked for the next listing page to fade in afresh.
+let replayPending = false;
+
+/**
+ * Make the listing page the logo leads to fade in as on a first load. Call it
+ * on click: the page fades in once it appears, or right away if it's already
+ * the page being shown.
+ */
+export function requestReplay({ samePage }: { samePage: boolean }) {
+  replayPending = true;
+  if (samePage) window.dispatchEvent(new Event('reveal-replay'));
+}
+
+/** For a listing page: start its fade-ins over (from `root` on) when asked to. */
+export function useReplayRoot(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const run = () => {
+      const el = root.current;
+      if (!replayPending || !el || el.offsetParent === null) return;
+      replayPending = false;
+      replayReveal(el);
+    };
+    run();
+    window.addEventListener('reveal-replay', run);
+    return () => window.removeEventListener('reveal-replay', run);
+  }, [root]);
 }
 
 export default function Reveal({ children, ...props }: BoxProps & { children: ReactNode }) {
