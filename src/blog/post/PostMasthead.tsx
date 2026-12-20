@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -14,13 +15,41 @@ import type { Post } from '@/lib/types';
 // Pixels trimmed off each edge of the cover image.
 const CROP = 8;
 
+// On phones, a post page opens scrolled down to its masthead (category, title,
+// summary), skipping the site header, which is the same on every page. Leaves
+// the page alone if it's already further down (going back to a post you'd
+// scrolled through), or if the address has a #section link.
+function startAtArticle(el: HTMLElement | null) {
+  if (!el || location.hash || !matchMedia('(max-width: 599.95px)').matches) return;
+  const top = el.getBoundingClientRect().top + scrollY - 20;
+  if (scrollY < top) scrollTo({ top, behavior: 'instant' });
+}
+// The same, as a script tag for when the post's address is opened directly.
+const START_AT_ARTICLE_SCRIPT = `(function () {
+  if (location.hash || !matchMedia('(max-width: 599.95px)').matches) return;
+  var el = document.currentScript && document.currentScript.parentElement;
+  if (!el) return;
+  var top = el.getBoundingClientRect().top + scrollY - 20;
+  if (scrollY < top) scrollTo({ top: top, behavior: 'instant' });
+})();`;
+
 /** The top of a post page: category, title, summary and cover image. */
 export default function PostMasthead({ post }: { post: Post }) {
   const cover = imageUrl(post.coverImageUrl, 2000);
   const videoId = youtubeId(post.videoUrl);
 
+  // Opening the post from another page of the site.
+  // (A ref, not an id: pages visited earlier stay in the document, hidden.)
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    startAtArticle(header.current);
+  }, [post.slug]);
+
   return (
-    <Box component="header" sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box component="header" ref={header} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {/* Opening the post's address directly: runs as soon as the browser
+          reaches it, before the page is shown, so it doesn't jump. */}
+      <script dangerouslySetInnerHTML={{ __html: START_AT_ARTICLE_SCRIPT }} />
       <Box sx={{ maxWidth: 800, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {post.category && (
           <Box>
