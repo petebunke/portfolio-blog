@@ -405,10 +405,11 @@ export const inputsCustomizations: Components<Theme> = {
           // A box-shadow ring rather than an outline: some iPhone browsers
           // draw outlines with square corners, but a shadow always follows the
           // field's rounded corners.
-          // Kept subtle: a blue border with a faint glow around it.
+          // MUI's standard focused look: a 2px border in the primary color.
+          // (The second pixel is drawn inside, so the text doesn't shift.)
           outline: 'none',
-          boxShadow: `0 0 0 3px ${alpha(brand[500], 0.12)}`,
-          borderColor: brand[400],
+          borderColor: (theme.vars || theme).palette.primary.main,
+          boxShadow: `inset 0 0 0 1px ${(theme.vars || theme).palette.primary.main}`,
         },
         ...theme.applyStyles('dark', {
           '&:hover': {
