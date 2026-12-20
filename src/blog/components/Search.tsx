@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
 import FormControl from '@mui/material/FormControl';
 import InputAdornment from '@mui/material/InputAdornment';
 import OutlinedInput from '@mui/material/OutlinedInput';
@@ -15,7 +16,18 @@ if (typeof window !== 'undefined') {
   window.addEventListener(
     'click',
     (e) => {
-      if ((e.target as Element | null)?.closest?.('a[href]')) linkNav = true;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      // Only a link that opens a page of this site in this tab.
+      if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) {
+        // A link to the page you're already on (like the logo on the home
+        // page): nothing new opens, so clear the search right here.
+        window.dispatchEvent(new Event('search-reset'));
+      } else {
+        linkNav = true;
+      }
     },
     true,
   );
@@ -31,10 +43,16 @@ export function useResetOnVisit(reset: () => void) {
     latest.current = reset;
   });
   React.useEffect(() => {
-    if (!linkNav) return;
-    latest.current();
-    // Every search box on the new page gets to see it, then it's used up.
-    setTimeout(() => (linkNav = false));
+    // Applied right away, so the page's fresh fade-in (the logo) sees the
+    // full list.
+    const onReset = () => flushSync(() => latest.current());
+    window.addEventListener('search-reset', onReset);
+    if (linkNav) {
+      latest.current();
+      // Every search box on the new page gets to see it, then it's used up.
+      setTimeout(() => (linkNav = false));
+    }
+    return () => window.removeEventListener('search-reset', onReset);
   }, []);
 }
 
