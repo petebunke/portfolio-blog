@@ -8,7 +8,7 @@ import { gray } from '@/shared-theme/themePrimitives';
 import { CATEGORY_NAV, onCategoryNav } from '../categoryTransition';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
-import Reveal from '../Reveal';
+import Reveal, { noReplayFor } from '../Reveal';
 
 /**
  * One category link. The highlighted pill behind the active one is its own
@@ -44,6 +44,7 @@ function CategoryChip({ href, label, active }: { href: string; label: string; ac
           component={NextLink}
           href={href}
           transitionTypes={[CATEGORY_NAV]}
+          onClick={() => noReplayFor(href)}
           clickable
           size="medium"
           label={label}

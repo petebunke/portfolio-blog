@@ -183,9 +183,26 @@ export function requestReplay({ samePage }: { samePage: boolean }) {
   if (samePage) window.dispatchEvent(new Event('reveal-replay'));
 }
 
+// A category link was clicked (to this address, at this time). Switching
+// category has its own animation (see categoryTransition), so the page it
+// leads to doesn't fade in afresh as well.
+let categoryNav: { path: string; at: number } | null = null;
+
+/** Call when a category link is clicked: its page skips the fade-in. */
+export function noReplayFor(href: string) {
+  categoryNav = { path: new URL(href, location.href).pathname, at: Date.now() };
+}
+
+function cameByCategoryLink() {
+  const nav = categoryNav;
+  categoryNav = null;
+  return nav !== null && nav.path === location.pathname && Date.now() - nav.at < 5000;
+}
+
 /**
  * For a listing page: fade it in afresh when it's reached by a link within the
- * site (or Back/Forward), as post pages do, and when the logo asks to.
+ * site (or Back/Forward), as post pages do, and when the logo asks to. Not
+ * after a category link, which animates the switch its own way.
  */
 export function useReplayRoot(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -196,7 +213,7 @@ export function useReplayRoot(root: RefObject<HTMLElement | null>) {
       replayReveal(el);
     };
     // The page has just appeared (on a first load it fades in already).
-    run(!isFirstLoad());
+    run(!isFirstLoad() && !cameByCategoryLink());
     const onRequest = () => run(false);
     window.addEventListener('reveal-replay', onRequest);
     return () => window.removeEventListener('reveal-replay', onRequest);
