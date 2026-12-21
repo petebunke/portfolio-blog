@@ -198,8 +198,13 @@ export function requestReplay({ samePage }: { samePage: boolean }) {
 // leads to doesn't fade in afresh as well.
 let categoryNav: { path: string; at: number } | null = null;
 
-/** Call when a category link is clicked: its page skips the fade-in. */
+/**
+ * Call when a category link is clicked: its page skips the fade-in. Only from
+ * a listing page (home, category, tag, search): from a post page there's
+ * nothing for the switch animation to work with, so the page fades in.
+ */
 export function noReplayFor(href: string) {
+  if (location.pathname.startsWith('/blog/')) return;
   categoryNav = { path: new URL(href, location.href).pathname, at: Date.now() };
 }
 
