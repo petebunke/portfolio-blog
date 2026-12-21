@@ -10,8 +10,8 @@ import { revealOnScreen } from './Reveal';
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
 
-// On a category or tag page, how many posts from the rest of the site go
-// under "Related work".
+// On a category or tag page, or while searching, how many posts that aren't
+// in the grid go under "Related work".
 const OTHER_COUNT = 4;
 
 // Splits text into lowercase words (letters and digits; "AI-built" is "ai" and "built").
@@ -58,7 +58,8 @@ export default function Blog({
   /**
    * Posts outside this listing (on a category or tag page, the rest of the
    * site). The first four are listed under "Related work", so it never repeats
-   * what the category or tag already shows.
+   * what the category or tag already shows. While searching, posts that don't
+   * match are listed there instead.
    */
   otherPosts?: PostSummary[];
   categories: Category[];
@@ -86,18 +87,23 @@ export default function Blog({
   }, [query]);
 
   const { featured, latest } = React.useMemo(() => {
-    const search = (list: PostSummary[]) =>
-      query.trim() ? list.filter((p) => matches(p, query)) : list;
-    const filtered = search(posts);
+    const searching = query.trim() !== '';
+    const filtered = searching ? posts.filter((p) => matches(p, query)) : posts;
     const ordered = [...filtered.filter((p) => p.featured), ...filtered.filter((p) => !p.featured)];
     const grid = ordered.slice(0, FEATURED_COUNT);
     const inGrid = new Set(grid.map((p) => p.id));
+    const inResults = new Set(filtered.map((p) => p.id));
+    // Up to four more, none of them already shown: while searching, posts that
+    // don't match (this page's own first); otherwise the rest of the site.
+    const more = searching
+      ? [...posts, ...otherPosts].filter((p) => !inResults.has(p.id))
+      : otherPosts;
     return {
       featured: grid,
       latest: [
-        // Only if the listing has more posts than the grid holds.
+        // Only if there are more posts than the grid holds.
         ...filtered.filter((p) => !inGrid.has(p.id)),
-        ...search(otherPosts).slice(0, OTHER_COUNT),
+        ...more.slice(0, OTHER_COUNT),
       ],
     };
   }, [posts, otherPosts, query]);
