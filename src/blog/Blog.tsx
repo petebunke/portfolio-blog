@@ -52,7 +52,6 @@ export default function Blog({
   activeCategory,
   initialQuery = '',
   otherPosts = [],
-  refadeWhenGrown = false,
   children,
 }: {
   posts: PostSummary[];
@@ -63,12 +62,6 @@ export default function Blog({
    * match are listed there instead.
    */
   otherPosts?: PostSummary[];
-  /**
-   * Search, category and tag pages (not home, where every keystroke would
-   * set it off): when the cards gain posts (clearing the search, or a broader
-   * one), the list fades in afresh from the top.
-   */
-  refadeWhenGrown?: boolean;
   categories: Category[];
   heading?: string;
   description?: string | null;
@@ -115,20 +108,17 @@ export default function Blog({
     };
   }, [posts, otherPosts, query]);
 
-  // On search, category and tag pages, when the cards gain posts (clearing the search, or a
-  // broader one), the list fades in afresh from the top, rather than new cards
-  // fading in among ones already showing. Before the page is drawn, so
+  // Clearing the search with the box's × fades the list in afresh from the
+  // top, rather than new cards fading in among ones already showing. (Not
+  // when typing or deleting letter by letter.) Before the page is drawn, so
   // nothing flashes.
   const list = React.useRef<HTMLDivElement>(null);
-  const gridIds = React.useRef<Set<string> | null>(null);
+  const refade = React.useRef(false);
   React.useLayoutEffect(() => {
-    const ids = new Set(featured.map((p) => p.id));
-    const before = gridIds.current;
-    gridIds.current = ids;
-    if (refadeWhenGrown && before && list.current && [...ids].some((id) => !before.has(id))) {
-      replayReveal(list.current);
-    }
-  }, [featured, refadeWhenGrown]);
+    if (!refade.current) return;
+    refade.current = false;
+    if (list.current) replayReveal(list.current);
+  }, [featured, query]);
 
   return (
     <MainContent
@@ -139,8 +129,9 @@ export default function Blog({
       activeCategory={activeCategory}
       search={{
         value: query,
-        onChange: (value) => {
+        onChange: (value, cleared) => {
           revealAddedAsArrivals();
+          refade.current = cleared && query !== '';
           setQuery(value);
         },
       }}

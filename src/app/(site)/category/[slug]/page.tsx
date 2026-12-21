@@ -40,7 +40,6 @@ export default async function CategoryPage({ params }: PageProps<'/category/[slu
     <Blog
       posts={posts.filter(inListing)}
       otherPosts={posts.filter((p) => !inListing(p))}
-      refadeWhenGrown
       categories={categories}
       heading={category.title}
       description={category.description}

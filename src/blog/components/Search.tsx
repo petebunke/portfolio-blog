@@ -59,7 +59,8 @@ export function useResetOnVisit(reset: () => void) {
 export type SearchProps = {
   /** When given, the search filters the current page as you type. */
   value?: string;
-  onChange?: (value: string) => void;
+  /** `cleared`: emptied with the box's × button (not by deleting letters). */
+  onChange?: (value: string, cleared: boolean) => void;
   id?: string;
 };
 
@@ -91,7 +92,13 @@ export function Search({ value, onChange, id = 'search' }: SearchProps) {
         placeholder="Search…"
         sx={{ flexGrow: 1 }}
         value={live ? value : draft}
-        onChange={(event) => (live ? onChange(event.target.value) : setDraft(event.target.value))}
+        onChange={(event) => {
+          const text = event.target.value;
+          if (!live) return setDraft(text);
+          // Typing and deleting say what they did (inputType); the browser's
+          // × button that empties a search box doesn't.
+          onChange(text, text === '' && !(event.nativeEvent as InputEvent).inputType);
+        }}
         startAdornment={
           <InputAdornment position="start" sx={{ color: 'text.primary' }}>
             <SearchRoundedIcon fontSize="small" />
