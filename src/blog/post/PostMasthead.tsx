@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -36,6 +36,17 @@ const START_AT_ARTICLE_SCRIPT = `(function () {
   if (scrollY < top) scrollTo({ top: top, behavior: 'instant' });
 })();`;
 
+// True only while the page is built on the server and while the browser takes
+// it over (hydration); false when React draws the page itself (a link within
+// the site), where a script tag wouldn't run and React warns about it.
+const noSubscription = () => () => {};
+const useFromServer = () =>
+  useSyncExternalStore(
+    noSubscription,
+    () => false,
+    () => true,
+  );
+
 /** The top of a post page: category, title, summary and cover image. */
 export default function PostMasthead({ post }: { post: Post }) {
   const cover = imageUrl(post.coverImageUrl, 2000);
@@ -44,6 +55,7 @@ export default function PostMasthead({ post }: { post: Post }) {
   // Opening the post from another page of the site.
   // (A ref, not an id: pages visited earlier stay in the document, hidden.)
   const header = useRef<HTMLElement>(null);
+  const fromServer = useFromServer();
   useEffect(() => {
     const jumped = startAtArticle(header.current);
     // Then fade the post in, as if the page had just loaded. (On a first load
@@ -55,7 +67,7 @@ export default function PostMasthead({ post }: { post: Post }) {
     <Box component="header" ref={header} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* Opening the post's address directly: runs as soon as the browser
           reaches it, before the page is shown, so it doesn't jump. */}
-      <script dangerouslySetInnerHTML={{ __html: START_AT_ARTICLE_SCRIPT }} />
+      {fromServer && <script dangerouslySetInnerHTML={{ __html: START_AT_ARTICLE_SCRIPT }} />}
       <Box sx={{ maxWidth: 800, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {post.category && (
           <Reveal>

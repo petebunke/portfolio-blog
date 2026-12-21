@@ -183,18 +183,23 @@ export function requestReplay({ samePage }: { samePage: boolean }) {
   if (samePage) window.dispatchEvent(new Event('reveal-replay'));
 }
 
-/** For a listing page: start its fade-ins over (from `root` on) when asked to. */
+/**
+ * For a listing page: fade it in afresh when it's reached by a link within the
+ * site (or Back/Forward), as post pages do, and when the logo asks to.
+ */
 export function useReplayRoot(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const run = () => {
+    const run = (shown: boolean) => {
       const el = root.current;
-      if (!replayPending || !el || el.offsetParent === null) return;
+      if (!(replayPending || shown) || !el || el.offsetParent === null) return;
       replayPending = false;
       replayReveal(el);
     };
-    run();
-    window.addEventListener('reveal-replay', run);
-    return () => window.removeEventListener('reveal-replay', run);
+    // The page has just appeared (on a first load it fades in already).
+    run(!isFirstLoad());
+    const onRequest = () => run(false);
+    window.addEventListener('reveal-replay', onRequest);
+    return () => window.removeEventListener('reveal-replay', onRequest);
   }, [root]);
 }
 
