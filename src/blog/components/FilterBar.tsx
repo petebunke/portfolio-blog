@@ -83,10 +83,10 @@ export default function FilterBar({
   active: string | null;
   search?: SearchProps;
 }) {
-  // When the category row doesn't fit (phones), it scrolls sideways so the
-  // chosen category lines up at its start (or as far as it goes). Coming from
-  // a click in another page's row, it starts where that row was, so the
-  // highlight glides to the chip instead of the row jumping, then slides over.
+  // When the category row doesn't fit (phones), the new page's row starts
+  // where the clicked row was, and only moves if the chosen category is partly
+  // off the edge: just far enough to show all of it. That happens before the
+  // page is drawn, so the switch animation glides the row there in one go.
   const row = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = row.current;
@@ -95,11 +95,10 @@ export default function FilterBar({
     if (from !== null) el.scrollLeft = from;
     const chip = el.querySelector('[aria-current="page"]');
     if (!chip) return;
-    const left =
-      el.scrollLeft + chip.getBoundingClientRect().left - el.getBoundingClientRect().left;
-    requestAnimationFrame(() =>
-      el.scrollTo({ left, behavior: from !== null ? 'smooth' : 'instant' }),
-    );
+    const r = el.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    if (c.left < r.left) el.scrollLeft -= r.left - c.left;
+    else if (c.right > r.right) el.scrollLeft += c.right - r.right;
   }, [active]);
 
   return (
