@@ -8,7 +8,13 @@ export const metadata: Metadata = { title: 'Search', robots: { index: false } };
 
 export default async function SearchPage() {
   const [posts, categories] = await Promise.all([getAllPosts(), getCategories()]);
-  const props = { posts, categories, heading: 'Search', activeCategory: null };
+  const props = {
+    posts,
+    categories,
+    heading: 'Search',
+    description: 'Search results on petebunke.com.',
+    activeCategory: null,
+  };
   return (
     // The search term comes from the URL (?q=...), which is only known in the
     // browser, so the full list shows until it's read.

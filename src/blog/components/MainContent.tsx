@@ -159,6 +159,7 @@ export default function MainContent({
   search,
   posts,
   emptyMessage,
+  listRef,
   children,
 }: {
   /** Page title under the site header; the home page has none. */
@@ -169,6 +170,8 @@ export default function MainContent({
   search?: SearchProps;
   posts: PostSummary[];
   emptyMessage?: string;
+  /** The list below the filters (cards and what's under them). */
+  listRef?: React.Ref<HTMLDivElement>;
   /** Shown under the cards (e.g. "Related work"); fades along with them. */
   children?: React.ReactNode;
 }) {
@@ -196,7 +199,7 @@ export default function MainContent({
       <FilterBar categories={categories} active={activeCategory} search={search} />
       {/* Everything below the filters fades out and the new list rises in. */}
       <ViewTransition name="listing" share={onCategoryNav('vt-listing')} default="none">
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Box ref={listRef} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {posts.length > 0 ? (
             <FeaturedGrid posts={posts} />
           ) : (

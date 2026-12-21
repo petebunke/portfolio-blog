@@ -5,7 +5,7 @@ import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 import { useResetOnVisit } from './components/Search';
-import { revealAddedAsArrivals, revealOnScreen } from './Reveal';
+import { replayReveal, revealAddedAsArrivals, revealOnScreen } from './Reveal';
 
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
@@ -108,8 +108,23 @@ export default function Blog({
     };
   }, [posts, otherPosts, query]);
 
+  // When the cards gain posts (clearing the search, or a broader one), the list
+  // fades in afresh from the top, rather than new cards fading in among ones
+  // already showing. Before the page is drawn, so nothing flashes.
+  const list = React.useRef<HTMLDivElement>(null);
+  const gridIds = React.useRef<Set<string> | null>(null);
+  React.useLayoutEffect(() => {
+    const ids = new Set(featured.map((p) => p.id));
+    const before = gridIds.current;
+    gridIds.current = ids;
+    if (before && list.current && [...ids].some((id) => !before.has(id))) {
+      replayReveal(list.current);
+    }
+  }, [featured]);
+
   return (
     <MainContent
+      listRef={list}
       heading={heading}
       description={description}
       categories={categories}
