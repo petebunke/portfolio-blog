@@ -108,6 +108,16 @@ export function revealAddedAsArrivals() {
 export function revealOnScreen() {
   revealArrived();
 }
+
+/** Show anything waiting that's now on screen, without fading (a desktop search). */
+export function showOnScreenNow() {
+  document.querySelectorAll<HTMLElement>('[data-reveal="hidden"]').forEach((el) => {
+    if (el.offsetParent === null || !isOnScreen(el)) return;
+    observer?.unobserve(el);
+    el.style.transitionDelay = '';
+    el.dataset.reveal = 'instant';
+  });
+}
 let listening = false;
 function listenForArrivals() {
   if (listening) return;
