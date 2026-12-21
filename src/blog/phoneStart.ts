@@ -45,19 +45,57 @@ export function takeRowScroll() {
 // Runs once the category switch animation (the pill and labels gliding
 // sideways) has finished. That animation is drawn on top of the page, pinned
 // to the screen, so scrolling the page during it would leave the labels
-// floating where the row used to be.
+// floating where the row used to be. (Safari keeps finished animations in
+// the list, so only ones still playing count.)
 function afterCategoryAnimation(then: () => void) {
   const started = performance.now();
   const check = () => {
     const busy = document
       .getAnimations()
-      .some((a) =>
-        ((a.effect as KeyframeEffect | null)?.pseudoElement ?? '').startsWith('::view-transition'),
+      .some(
+        (a) =>
+          a.playState === 'running' &&
+          ((a.effect as KeyframeEffect | null)?.pseudoElement ?? '').startsWith(
+            '::view-transition',
+          ),
       );
-    if (busy && performance.now() - started < 1500) requestAnimationFrame(check);
+    if (busy && performance.now() - started < 1000) requestAnimationFrame(check);
     else then();
   };
   requestAnimationFrame(check);
+}
+
+// While a category switch is under way on a phone, the page stays exactly
+// where it was. Safari can otherwise jump to the top for a moment as one
+// page is swapped for the next (and then has to scroll back down). The page
+// is also kept at least as tall as it was, so it can't be cut short.
+let hold: { y: number; until: number } | null = null;
+let holdTimer: ReturnType<typeof setTimeout> | undefined;
+
+function holdScroll() {
+  const html = document.documentElement;
+  hold = { y: window.scrollY, until: performance.now() + 2000 };
+  html.style.minHeight = `${html.scrollHeight}px`;
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(releaseScroll, 2000);
+}
+
+function releaseScroll() {
+  hold = null;
+  clearTimeout(holdTimer);
+  // Once the page has settled where it's going.
+  holdTimer = setTimeout(() => {
+    if (!hold) document.documentElement.style.minHeight = '';
+  }, 1000);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('scroll', () => {
+    if (!hold) return;
+    if (performance.now() > hold.until) return releaseScroll();
+    if (Math.abs(window.scrollY - hold.y) > 1)
+      window.scrollTo({ top: hold.y, behavior: 'instant' });
+  });
 }
 
 function scrollToRow(row: HTMLElement, behavior: ScrollBehavior) {
@@ -84,6 +122,13 @@ if (typeof document !== 'undefined') {
           ? 'category'
           : null;
       picked = kind ? { kind, path: url.pathname, at: Date.now() } : null;
+      if (
+        kind === 'category' &&
+        url.pathname !== location.pathname &&
+        window.matchMedia(PHONE).matches
+      ) {
+        holdScroll();
+      }
       // The page you're on (e.g. "All categories" on the home page): no new
       // page appears, so scroll to the category row right away.
       if (
@@ -111,8 +156,8 @@ export function usePhoneStart(root: RefObject<HTMLElement | null>) {
     picked = null;
     const el = root.current;
     if (!pick || !el || el.offsetParent === null) return;
-    if (pick.path !== location.pathname || Date.now() - pick.at > 5000) return;
-    if (location.hash || !window.matchMedia(PHONE).matches) return;
+    if (pick.path !== location.pathname || Date.now() - pick.at > 5000) return releaseScroll();
+    if (location.hash || !window.matchMedia(PHONE).matches) return releaseScroll();
 
     if (pick.kind === 'tag') {
       const heading = el.querySelector('h1');
@@ -123,10 +168,13 @@ export function usePhoneStart(root: RefObject<HTMLElement | null>) {
       const row = Array.from(
         el.querySelectorAll<HTMLElement>('nav[aria-label="Blog categories"]'),
       ).find((nav) => nav.offsetParent !== null);
-      if (!row) return;
+      if (!row) return releaseScroll();
       // Once the row has finished gliding sideways, so it only ever moves
       // one way at a time.
-      afterCategoryAnimation(() => scrollToRow(row, 'smooth'));
+      afterCategoryAnimation(() => {
+        releaseScroll();
+        scrollToRow(row, 'smooth');
+      });
     }
   }, [root]);
 }
