@@ -94,16 +94,6 @@ function revealArrived() {
     revealInOrder(arrived);
   });
 }
-// Set while a search is changing the list: pieces it adds wait and fade in
-// like ones you scroll to, instead of showing at once like a new page's.
-let liveUpdate = false;
-
-/** Call just before changing the page's content in place (a search). */
-export function revealAddedAsArrivals() {
-  liveUpdate = true;
-  requestAnimationFrame(() => (liveUpdate = false));
-}
-
 /** Fade in anything waiting that's now in view (e.g. after the page's content changed). */
 export function revealOnScreen() {
   revealArrived();
@@ -249,7 +239,7 @@ export default function Reveal({ children, ...props }: BoxProps & { children: Re
     if (
       typeof IntersectionObserver === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      (firstLoadDone && !liveUpdate && isOnScreen(el))
+      (firstLoadDone && isOnScreen(el))
     ) {
       el.dataset.reveal = 'instant';
       return;

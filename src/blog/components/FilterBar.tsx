@@ -33,8 +33,8 @@ function CategoryChip({ href, label, active }: { href: string; label: string; ac
           />
         </ViewTransition>
       )}
-      {/* Each label glides too (the row moves down when a category title
-          appears), and stays on top of the pill as it passes underneath. */}
+      {/* Each label glides too (if the row moves), and stays on top of the
+          pill as it passes underneath. */}
       <ViewTransition
         name={`chip-${href.replace(/[^a-zA-Z0-9_-]/g, '_')}`}
         share={onCategoryNav('vt-chip')}

@@ -5,11 +5,7 @@ import type { Category, PostSummary } from '@/lib/types';
 import Latest from './components/Latest';
 import MainContent from './components/MainContent';
 import { useResetOnVisit } from './components/Search';
-import { replayReveal, revealAddedAsArrivals, revealOnScreen, showOnScreenNow } from './Reveal';
-
-// A mouse or trackpad (not a touch screen): searching there shows results as
-// they are, without fading anything in.
-const isDesktop = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+import { replayReveal, revealOnScreen, showOnScreenNow } from './Reveal';
 
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
@@ -85,14 +81,15 @@ export default function Blog({
   useResetOnVisit(() => setQuery(initialQuery));
 
   // Search results change how long the page is, moving what's below them
-  // (like the résumé) into view: fade in whatever arrived. On desktop, a search
-  // shows it straight away instead (before the page is drawn).
-  const typedOnDesktop = React.useRef(false);
+  // (like the résumé) into view. Typing or deleting shows it straight away
+  // (before the page is drawn), no fading; otherwise (e.g. the search being
+  // reset) whatever arrived fades in.
+  const typed = React.useRef(false);
   React.useLayoutEffect(() => {
-    if (typedOnDesktop.current) showOnScreenNow();
+    if (typed.current) showOnScreenNow();
   }, [query]);
   React.useEffect(() => {
-    if (typedOnDesktop.current) typedOnDesktop.current = false;
+    if (typed.current) typed.current = false;
     else revealOnScreen();
   }, [query]);
 
@@ -118,8 +115,8 @@ export default function Blog({
     };
   }, [posts, otherPosts, query]);
 
-  // On a touch screen, clearing the search with the box's × fades the list in
-  // afresh from the top, rather than new cards fading in among ones already showing. (Not
+  // Clearing the search with the box's × fades the list in afresh from the
+  // top, rather than new cards fading in among ones already showing. (Not
   // when typing or deleting letter by letter.) Before the page is drawn, so
   // nothing flashes.
   const list = React.useRef<HTMLDivElement>(null);
@@ -140,13 +137,10 @@ export default function Blog({
       search={{
         value: query,
         onChange: (value, cleared) => {
-          if (isDesktop()) {
-            // New results on screen show at once (no fade), like the rest.
-            typedOnDesktop.current = true;
-          } else {
-            revealAddedAsArrivals();
-            refade.current = cleared && query !== '';
-          }
+          // Clearing with the × fades the list in afresh; typing and deleting
+          // just show the results.
+          refade.current = cleared && query !== '';
+          typed.current = !refade.current;
           setQuery(value);
         },
       }}

@@ -181,9 +181,10 @@ export default function MainContent({
 
   return (
     <Box ref={root} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {/* The category title. Every listing page has this slot (empty and
-          taking no space on the home page), so switching category can always
-          animate between the old and new one. */}
+      <FilterBar categories={categories} active={activeCategory} search={search} />
+      {/* The category title, under the categories. Every listing page has this
+          slot (empty and taking no space on the home page), so switching
+          category can always animate between the old and new one. */}
       <ViewTransition name="listing-heading" share={onCategoryNav('vt-heading')} default="none">
         {heading ? (
           <Reveal>
@@ -196,7 +197,6 @@ export default function MainContent({
           <div style={{ height: 0, marginBottom: -32 }} />
         )}
       </ViewTransition>
-      <FilterBar categories={categories} active={activeCategory} search={search} />
       {/* Everything below the filters fades out and the new list rises in. */}
       <ViewTransition name="listing" share={onCategoryNav('vt-listing')} default="none">
         <Box ref={listRef} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
