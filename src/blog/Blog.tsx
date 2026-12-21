@@ -47,9 +47,15 @@ export default function Blog({
   description,
   activeCategory,
   initialQuery = '',
+  otherPosts = [],
   children,
 }: {
   posts: PostSummary[];
+  /**
+   * Posts outside this listing (on a category or tag page, the rest of the
+   * site), listed under "Related work" after the listing's own extra posts.
+   */
+  otherPosts?: PostSummary[];
   categories: Category[];
   heading?: string;
   description?: string | null;
@@ -75,12 +81,17 @@ export default function Blog({
   }, [query]);
 
   const { featured, latest } = React.useMemo(() => {
-    const filtered = query.trim() ? posts.filter((p) => matches(p, query)) : posts;
+    const search = (list: PostSummary[]) =>
+      query.trim() ? list.filter((p) => matches(p, query)) : list;
+    const filtered = search(posts);
     const ordered = [...filtered.filter((p) => p.featured), ...filtered.filter((p) => !p.featured)];
     const grid = ordered.slice(0, FEATURED_COUNT);
     const inGrid = new Set(grid.map((p) => p.id));
-    return { featured: grid, latest: filtered.filter((p) => !inGrid.has(p.id)) };
-  }, [posts, query]);
+    return {
+      featured: grid,
+      latest: [...filtered.filter((p) => !inGrid.has(p.id)), ...search(otherPosts)],
+    };
+  }, [posts, otherPosts, query]);
 
   return (
     <MainContent
