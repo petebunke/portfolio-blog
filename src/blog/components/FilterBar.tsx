@@ -2,7 +2,7 @@
 
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
-import { ViewTransition } from 'react';
+import { useLayoutEffect, useRef, ViewTransition } from 'react';
 import Chip from '@mui/material/Chip';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { gray } from '@/shared-theme/themePrimitives';
@@ -10,6 +10,7 @@ import { CATEGORY_NAV, onCategoryNav } from '../categoryTransition';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
 import Reveal, { markCategorySwitch } from '../Reveal';
+import { takeRowScroll } from '../phoneStart';
 
 /**
  * One category link. The highlighted pill behind the active one is its own
@@ -82,6 +83,25 @@ export default function FilterBar({
   active: string | null;
   search?: SearchProps;
 }) {
+  // When the category row doesn't fit (phones), it scrolls sideways so the
+  // chosen category lines up at its start (or as far as it goes). Coming from
+  // a click in another page's row, it starts where that row was, so the
+  // highlight glides to the chip instead of the row jumping, then slides over.
+  const row = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el || el.offsetParent === null) return;
+    const from = takeRowScroll();
+    if (from !== null) el.scrollLeft = from;
+    const chip = el.querySelector('[aria-current="page"]');
+    if (!chip) return;
+    const left =
+      el.scrollLeft + chip.getBoundingClientRect().left - el.getBoundingClientRect().left;
+    requestAnimationFrame(() =>
+      el.scrollTo({ left, behavior: from !== null ? 'smooth' : 'instant' }),
+    );
+  }, [active]);
+
   return (
     <>
       {/* Search on its own row on phones */}
@@ -108,6 +128,7 @@ export default function FilterBar({
         }}
       >
         <Box
+          ref={row}
           component="nav"
           aria-label="Blog categories"
           sx={{

@@ -29,6 +29,24 @@ function pageTop(el: HTMLElement) {
 type Pick = { kind: 'category' | 'tag'; path: string; at: number };
 let picked: Pick | null = null;
 
+// How far the category row was scrolled sideways when one of its links was
+// clicked, so the next page's row can start there (see FilterBar).
+let rowScroll: { left: number; path: string; at: number } | null = null;
+
+/** The clicked category row's sideways scroll, if it led to this page. */
+export function takeRowScroll() {
+  const saved = rowScroll;
+  rowScroll = null;
+  return saved && saved.path === location.pathname && Date.now() - saved.at < 5000
+    ? saved.left
+    : null;
+}
+
+function scrollToRow(row: HTMLElement, behavior: ScrollBehavior) {
+  const top = pageTop(row) - CATEGORY_ROW_GAP;
+  window.scrollTo({ top, behavior });
+}
+
 if (typeof document !== 'undefined') {
   document.addEventListener(
     'click',
@@ -39,13 +57,26 @@ if (typeof document !== 'undefined') {
       if (!link || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;
-      const inCategoryRow = link.closest('nav[aria-label="Blog categories"]') !== null;
+      const row = link.closest<HTMLElement>('nav[aria-label="Blog categories"]');
+      const inCategoryRow = row !== null;
+      rowScroll = row ? { left: row.scrollLeft, path: url.pathname, at: Date.now() } : null;
       const kind = url.pathname.startsWith('/tag/')
         ? 'tag'
         : url.pathname.startsWith('/category/') || (url.pathname === '/' && inCategoryRow)
           ? 'category'
           : null;
       picked = kind ? { kind, path: url.pathname, at: Date.now() } : null;
+      // The page you're on (e.g. "All categories" on the home page): no new
+      // page appears, so scroll to the category row right away.
+      if (
+        kind === 'category' &&
+        row &&
+        url.pathname === location.pathname &&
+        window.matchMedia(PHONE).matches
+      ) {
+        picked = null;
+        scrollToRow(row, 'smooth');
+      }
     },
     true,
   );
@@ -75,9 +106,8 @@ export function usePhoneStart(root: RefObject<HTMLElement | null>) {
         el.querySelectorAll<HTMLElement>('nav[aria-label="Blog categories"]'),
       ).find((nav) => nav.offsetParent !== null);
       if (!row) return;
-      const top = pageTop(row) - CATEGORY_ROW_GAP;
       // After the page has been drawn where it starts, so the scroll shows.
-      requestAnimationFrame(() => window.scrollTo({ top, behavior: 'smooth' }));
+      requestAnimationFrame(() => scrollToRow(row, 'smooth'));
     }
   }, [root]);
 }
