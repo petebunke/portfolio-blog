@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, ViewTransition } from 'react';
+import { useRef } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -13,7 +13,6 @@ import { styled } from '@mui/material/styles';
 import { imageUrl } from '@/lib/format';
 import { youtubeId, youtubeThumbnail } from '@/lib/youtube';
 import PlayBadge from '../media/PlayBadge';
-import { cardName, onCategoryNav } from '../categoryTransition';
 import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
 import type { SearchProps } from './Search';
@@ -132,17 +131,9 @@ function FeaturedGrid({ posts }: { posts: PostSummary[] }) {
     <Grid container spacing={2} columns={12}>
       {posts.map((post, index) => (
         <Grid key={post.id} size={{ xs: 12, sm: 6, md: index < 4 ? 6 : 4 }}>
-          {/* When switching category, a card on both pages glides to its new
-              spot; the rest of the list fades over (see "listing" below). */}
-          <ViewTransition
-            name={cardName(post.id)}
-            share={onCategoryNav('vt-card-move')}
-            default="none"
-          >
-            <Reveal sx={{ height: '100%' }}>
-              <PostCard post={post} />
-            </Reveal>
-          </ViewTransition>
+          <Reveal sx={{ height: '100%' }}>
+            <PostCard post={post} />
+          </Reveal>
         </Grid>
       ))}
     </Grid>
@@ -182,34 +173,25 @@ export default function MainContent({
   return (
     <Box ref={root} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <FilterBar categories={categories} active={activeCategory} search={search} />
-      {/* The category title, under the categories. Every listing page has this
-          slot (empty and taking no space on the home page), so switching
-          category can always animate between the old and new one. */}
-      <ViewTransition name="listing-heading" share={onCategoryNav('vt-heading')} default="none">
-        {heading ? (
-          <Reveal>
-            <Typography variant="h2" component="h1" gutterBottom>
-              {heading}
-            </Typography>
-            {description && <Typography>{description}</Typography>}
-          </Reveal>
+      {/* The category title, under the categories (none on the home page). */}
+      {heading && (
+        <Reveal>
+          <Typography variant="h2" component="h1" gutterBottom>
+            {heading}
+          </Typography>
+          {description && <Typography>{description}</Typography>}
+        </Reveal>
+      )}
+      <Box ref={listRef} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {posts.length > 0 ? (
+          <FeaturedGrid posts={posts} />
         ) : (
-          <div style={{ height: 0, marginBottom: -32 }} />
+          <Typography sx={{ color: 'text.secondary', py: 8, textAlign: 'center' }}>
+            {emptyMessage ?? 'No posts here yet.'}
+          </Typography>
         )}
-      </ViewTransition>
-      {/* Everything below the filters fades out and the new list rises in. */}
-      <ViewTransition name="listing" share={onCategoryNav('vt-listing')} default="none">
-        <Box ref={listRef} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {posts.length > 0 ? (
-            <FeaturedGrid posts={posts} />
-          ) : (
-            <Typography sx={{ color: 'text.secondary', py: 8, textAlign: 'center' }}>
-              {emptyMessage ?? 'No posts here yet.'}
-            </Typography>
-          )}
-          {children}
-        </Box>
-      </ViewTransition>
+        {children}
+      </Box>
     </Box>
   );
 }

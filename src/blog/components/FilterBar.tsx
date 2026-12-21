@@ -8,7 +8,7 @@ import { gray } from '@/shared-theme/themePrimitives';
 import { CATEGORY_NAV, onCategoryNav } from '../categoryTransition';
 import type { Category } from '@/lib/types';
 import { Search, type SearchProps } from './Search';
-import Reveal, { noReplayFor } from '../Reveal';
+import Reveal, { markCategorySwitch } from '../Reveal';
 
 /**
  * One category link. The highlighted pill behind the active one is its own
@@ -44,7 +44,7 @@ function CategoryChip({ href, label, active }: { href: string; label: string; ac
           component={NextLink}
           href={href}
           transitionTypes={[CATEGORY_NAV]}
-          onClick={() => noReplayFor(href)}
+          onClick={() => markCategorySwitch(href)}
           clickable
           size="medium"
           label={label}
@@ -81,6 +81,7 @@ export default function FilterBar({
     <>
       {/* Search on its own row on phones */}
       <Reveal
+        data-category-bar
         sx={{
           display: { xs: 'flex', sm: 'none' },
           flexDirection: 'row',
@@ -91,6 +92,7 @@ export default function FilterBar({
         <Search {...search} id="search-mobile" />
       </Reveal>
       <Reveal
+        data-category-bar
         sx={{
           display: 'flex',
           flexDirection: { xs: 'column-reverse', md: 'row' },

@@ -149,7 +149,7 @@ function isOnScreen(el: HTMLElement) {
  * one that has just jumped to a new scroll position (on a phone, opening at
  * the article), where the fade-ins were decided before the jump.
  */
-export function replayReveal(from: HTMLElement) {
+export function replayReveal(from: HTMLElement, keep?: string) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Only the current page's pieces (pages visited earlier stay in the
   // document, hidden), from `from` onward (not the site header, which is the
@@ -158,6 +158,7 @@ export function replayReveal(from: HTMLElement) {
     (el) =>
       el.offsetParent !== null &&
       (from.contains(el) || from.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      !(keep && el.closest(keep)) &&
       el.getBoundingClientRect().bottom > 0,
   );
   els.forEach((el) => {
@@ -193,42 +194,39 @@ export function requestReplay({ samePage }: { samePage: boolean }) {
   if (samePage) window.dispatchEvent(new Event('reveal-replay'));
 }
 
-// A category link was clicked (to this address, at this time). Switching
-// category has its own animation (see categoryTransition), so the page it
-// leads to doesn't fade in afresh as well.
-let categoryNav: { path: string; at: number } | null = null;
+// A category link was clicked on a listing page (to this address, at this
+// time). The category bar stays put while its pill glides to the new
+// category; only what's below it fades in afresh.
+let categorySwitch: { path: string; at: number } | null = null;
 
-/**
- * Call when a category link is clicked: its page skips the fade-in. Only from
- * a listing page (home, category, tag, search): from a post page there's
- * nothing for the switch animation to work with, so the page fades in.
- */
-export function noReplayFor(href: string) {
-  if (location.pathname.startsWith('/blog/')) return;
-  categoryNav = { path: new URL(href, location.href).pathname, at: Date.now() };
+/** Call when a category link is clicked. */
+export function markCategorySwitch(href: string) {
+  if (location.pathname.startsWith('/blog/')) return; // from a post, all of it fades in
+  categorySwitch = { path: new URL(href, location.href).pathname, at: Date.now() };
 }
 
-function cameByCategoryLink() {
-  const nav = categoryNav;
-  categoryNav = null;
+function cameByCategorySwitch() {
+  const nav = categorySwitch;
+  categorySwitch = null;
   return nav !== null && nav.path === location.pathname && Date.now() - nav.at < 5000;
 }
 
 /**
  * For a listing page: fade it in afresh when it's reached by a link within the
- * site (or Back/Forward), as post pages do, and when the logo asks to. Not
- * after a category link, which animates the switch its own way.
+ * site (including switching category) or Back/Forward, as post pages do,
+ * and when the logo asks to.
  */
 export function useReplayRoot(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const run = (shown: boolean) => {
+    const run = (shown: boolean, keep?: string) => {
       const el = root.current;
       if (!(replayPending || shown) || !el || el.offsetParent === null) return;
       replayPending = false;
-      replayReveal(el);
+      replayReveal(el, keep);
     };
     // The page has just appeared (on a first load it fades in already).
-    run(!isFirstLoad() && !cameByCategoryLink());
+    const switched = cameByCategorySwitch();
+    run(!isFirstLoad(), switched ? '[data-category-bar]' : undefined);
     const onRequest = () => run(false);
     window.addEventListener('reveal-replay', onRequest);
     return () => window.removeEventListener('reveal-replay', onRequest);
