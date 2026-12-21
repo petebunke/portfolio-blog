@@ -84,21 +84,19 @@ export default function FilterBar({
   search?: SearchProps;
 }) {
   // When the category row doesn't fit (phones), the new page's row starts
-  // where the clicked row was, and only moves if the chosen category is partly
-  // off the edge: just far enough to show all of it. That happens before the
-  // page is drawn, so the switch animation glides the row there in one go.
+  // where the clicked row was, then lines the chosen category up with the
+  // left edge of the page. That happens before the page is drawn, so the
+  // switch animation glides the row there in one smooth motion.
   const row = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = row.current;
-    if (!el || el.offsetParent === null) return;
+    if (!el || el.offsetParent === null || el.scrollWidth <= el.clientWidth) return;
     const from = takeRowScroll();
     if (from !== null) el.scrollLeft = from;
     const chip = el.querySelector('[aria-current="page"]');
     if (!chip) return;
-    const r = el.getBoundingClientRect();
-    const c = chip.getBoundingClientRect();
-    if (c.left < r.left) el.scrollLeft -= r.left - c.left;
-    else if (c.right > r.right) el.scrollLeft += c.right - r.right;
+    const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    el.scrollLeft += chip.getBoundingClientRect().left - el.getBoundingClientRect().left - pad;
   }, [active]);
 
   return (
@@ -137,7 +135,11 @@ export default function FilterBar({
             // The category row scrolls sideways on its own when it doesn't fit.
             // (The search boxes' wrappers don't clip, so the search field's
             // focus ring isn't cut off into square corners.)
-            maxWidth: '100%',
+            // On phones it runs to the screen edges (with the page's 16px
+            // margin inside it), so a chip at either end is never cut off.
+            maxWidth: { xs: 'calc(100% + 32px)', sm: '100%' },
+            mx: { xs: -2, sm: 0 },
+            px: { xs: 2, sm: 0 },
             overflow: 'auto',
           }}
         >
