@@ -64,8 +64,9 @@ export default function Blog({
    */
   otherPosts?: PostSummary[];
   /**
-   * The search page: when the cards gain posts (clearing the search, or a
-   * broader one), the list fades in afresh from the top.
+   * Search, category and tag pages (not home, where every keystroke would
+   * set it off): when the cards gain posts (clearing the search, or a broader
+   * one), the list fades in afresh from the top.
    */
   refadeWhenGrown?: boolean;
   categories: Category[];
@@ -114,7 +115,7 @@ export default function Blog({
     };
   }, [posts, otherPosts, query]);
 
-  // On the search page, when the cards gain posts (clearing the search, or a
+  // On search, category and tag pages, when the cards gain posts (clearing the search, or a
   // broader one), the list fades in afresh from the top, rather than new cards
   // fading in among ones already showing. Before the page is drawn, so
   // nothing flashes.

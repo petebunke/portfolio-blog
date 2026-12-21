@@ -32,6 +32,7 @@ export default async function TagPage({ params }: PageProps<'/tag/[slug]'>) {
     <Blog
       posts={posts.filter(inListing)}
       otherPosts={posts.filter((p) => !inListing(p))}
+      refadeWhenGrown
       categories={categories}
       heading={`#${tag.title}`}
       description={`Posts tagged “${tag.title}”`}
