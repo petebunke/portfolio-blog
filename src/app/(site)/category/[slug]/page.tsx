@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Blog from '@/blog/Blog';
-import Resume from '@/blog/Resume';
-import { getAllPosts, getCategories, getProfile } from '@/lib/posts';
+import { getAllPosts, getCategories } from '@/lib/posts';
 
 // This page is built from the URL (the slug), so a click waits for it instead
 // of showing a loading placeholder. Pages are prebuilt, so the wait is tiny.
@@ -30,15 +29,11 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: PageProps<'/category/[slug]'>) {
   const { slug } = await params;
-  const [posts, categories, profile] = await Promise.all([
-    getAllPosts(),
-    getCategories(),
-    getProfile(),
-  ]);
+  const [posts, categories] = await Promise.all([getAllPosts(), getCategories()]);
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 
-  // This category's posts go in the grid; two posts from elsewhere go under "Related work".
+  // This category's posts go in the grid; up to four posts from elsewhere go under "Related work".
   const inListing = (p: (typeof posts)[number]) => p.category?.slug === slug;
 
   return (
@@ -49,8 +44,6 @@ export default async function CategoryPage({ params }: PageProps<'/category/[slu
       heading={category.title}
       description={category.description}
       activeCategory={slug}
-    >
-      <Resume profile={profile} />
-    </Blog>
+    />
   );
 }

@@ -11,8 +11,8 @@ import { revealOnScreen } from './Reveal';
 const FEATURED_COUNT = 7;
 
 // On a category or tag page, how many posts from the rest of the site go
-// under "Related work" (the same two the home page has room for).
-const OTHER_COUNT = 2;
+// under "Related work".
+const OTHER_COUNT = 4;
 
 // Splits text into lowercase words (letters and digits; "AI-built" is "ai" and "built").
 const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -57,7 +57,7 @@ export default function Blog({
   posts: PostSummary[];
   /**
    * Posts outside this listing (on a category or tag page, the rest of the
-   * site). The first two are listed under "Related work", so it never repeats
+   * site). The first four are listed under "Related work", so it never repeats
    * what the category or tag already shows.
    */
   otherPosts?: PostSummary[];
