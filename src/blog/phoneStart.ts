@@ -103,6 +103,24 @@ function scrollToRow(row: HTMLElement, behavior: ScrollBehavior) {
   window.scrollTo({ top, behavior });
 }
 
+// Calls `then` once a smooth scroll has come to rest.
+function whenScrollStops(then: () => void) {
+  const started = performance.now();
+  let last = window.scrollY;
+  let still = 0;
+  const check = () => {
+    still = Math.abs(window.scrollY - last) < 0.5 ? still + 1 : 0;
+    last = window.scrollY;
+    if (still >= 3 || performance.now() - started > 1200) then();
+    else requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+}
+
+// A category link whose click was put off until the page had scrolled to the
+// row: the second, real click goes straight through.
+let deferred: HTMLAnchorElement | null = null;
+
 if (typeof document !== 'undefined') {
   document.addEventListener(
     'click',
@@ -114,6 +132,26 @@ if (typeof document !== 'undefined') {
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;
       const row = link.closest<HTMLElement>('nav[aria-label="Blog categories"]');
+      // On phones, picking another category first scrolls the page down to
+      // the category row, then switches category (the pill glides sideways),
+      // so the page moves one way at a time.
+      if (
+        row &&
+        link !== deferred &&
+        url.pathname !== location.pathname &&
+        window.matchMedia(PHONE).matches &&
+        Math.abs(window.scrollY - (pageTop(row) - CATEGORY_ROW_GAP)) > 2
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        scrollToRow(row, 'smooth');
+        whenScrollStops(() => {
+          deferred = link;
+          link.click();
+        });
+        return;
+      }
+      deferred = null;
       const inCategoryRow = row !== null;
       rowScroll = row ? { left: row.scrollLeft, path: url.pathname, at: Date.now() } : null;
       const kind = url.pathname.startsWith('/tag/')
