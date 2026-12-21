@@ -17,6 +17,7 @@ import type { Category, PostSummary } from '@/lib/types';
 import FilterBar from './FilterBar';
 import type { SearchProps } from './Search';
 import Reveal, { useReplayRoot } from '../Reveal';
+import { usePhoneStart } from '../phoneStart';
 
 // --- Styles from the MUI template --------------------------------------------
 
@@ -168,6 +169,9 @@ export default function MainContent({
 }) {
   // Clicking the logo makes the home page fade in afresh.
   const root = useRef<HTMLDivElement>(null);
+  // On phones, picking a category or tag starts at the content (first, so
+  // the fade-ins go by what's on screen from there).
+  usePhoneStart(root);
   useReplayRoot(root);
 
   return (

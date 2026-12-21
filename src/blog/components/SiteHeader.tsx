@@ -7,6 +7,8 @@ import Typography from '@mui/material/Typography';
 import { site } from '@/lib/site';
 import ProfileDeck from './ProfileDeck';
 import Reveal, { requestReplay } from '../Reveal';
+// Notices category and tag picks on every page (see phoneStart).
+import '../phoneStart';
 
 /** Name, tagline and illustration at the top of every page. */
 export default function SiteHeader() {

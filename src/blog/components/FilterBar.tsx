@@ -4,6 +4,7 @@ import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import { ViewTransition } from 'react';
 import Chip from '@mui/material/Chip';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { gray } from '@/shared-theme/themePrimitives';
 import { CATEGORY_NAV, onCategoryNav } from '../categoryTransition';
 import type { Category } from '@/lib/types';
@@ -15,6 +16,9 @@ import Reveal, { markCategorySwitch } from '../Reveal';
  * element, so when you switch category it can glide over to the new one.
  */
 function CategoryChip({ href, label, active }: { href: string; label: string; active: boolean }) {
+  // On phones the new page doesn't jump to the top first: it scrolls to the
+  // category row from wherever you are (see phoneStart).
+  const phone = useMediaQuery('(max-width: 599.95px)');
   return (
     <Box sx={{ position: 'relative', flexShrink: 0 }}>
       {active && (
@@ -44,6 +48,7 @@ function CategoryChip({ href, label, active }: { href: string; label: string; ac
           component={NextLink}
           href={href}
           transitionTypes={[CATEGORY_NAV]}
+          scroll={!phone}
           onClick={() => markCategorySwitch(href)}
           clickable
           size="medium"
