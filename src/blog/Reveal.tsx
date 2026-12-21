@@ -194,14 +194,16 @@ export function requestReplay({ samePage }: { samePage: boolean }) {
   if (samePage) window.dispatchEvent(new Event('reveal-replay'));
 }
 
-// A category link was clicked on a listing page (to this address, at this
-// time). The category bar stays put while its pill glides to the new
-// category; only what's below it fades in afresh.
+// A category link was clicked (to this address, at this time) with the
+// category bar on screen. The bar is in the same place on every page that has
+// it, so it stays put while its pill glides to the new category; only what's
+// below it fades in afresh.
 let categorySwitch: { path: string; at: number } | null = null;
 
 /** Call when a category link is clicked. */
 export function markCategorySwitch(href: string) {
-  if (location.pathname.startsWith('/blog/')) return; // from a post, all of it fades in
+  const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-category-bar]'));
+  if (!bars.some((el) => el.offsetParent !== null && isOnScreen(el))) return;
   categorySwitch = { path: new URL(href, location.href).pathname, at: Date.now() };
 }
 

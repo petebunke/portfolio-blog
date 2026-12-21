@@ -10,7 +10,7 @@ import { imageUrl } from '@/lib/format';
 import { youtubeId } from '@/lib/youtube';
 import YouTubePlayer from '../media/YouTubePlayer';
 import ImageLink from '../media/ImageLink';
-import Reveal, { isFirstLoad, replayReveal } from '../Reveal';
+import Reveal, { isFirstLoad, markCategorySwitch, replayReveal } from '../Reveal';
 import type { Post } from '@/lib/types';
 
 // Pixels trimmed off each edge of the cover image.
@@ -74,6 +74,7 @@ export default function PostMasthead({ post }: { post: Post }) {
             <Chip
               component={NextLink}
               href={`/category/${post.category.slug}`}
+              onClick={() => markCategorySwitch(`/category/${post.category!.slug}`)}
               clickable
               size="small"
               label={post.category.title}
