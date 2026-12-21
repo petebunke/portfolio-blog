@@ -42,6 +42,24 @@ export function takeRowScroll() {
     : null;
 }
 
+// Runs once the category switch animation (the pill and labels gliding
+// sideways) has finished. That animation is drawn on top of the page, pinned
+// to the screen, so scrolling the page during it would leave the labels
+// floating where the row used to be.
+function afterCategoryAnimation(then: () => void) {
+  const started = performance.now();
+  const check = () => {
+    const busy = document
+      .getAnimations()
+      .some((a) =>
+        ((a.effect as KeyframeEffect | null)?.pseudoElement ?? '').startsWith('::view-transition'),
+      );
+    if (busy && performance.now() - started < 1500) requestAnimationFrame(check);
+    else then();
+  };
+  requestAnimationFrame(check);
+}
+
 function scrollToRow(row: HTMLElement, behavior: ScrollBehavior) {
   const top = pageTop(row) - CATEGORY_ROW_GAP;
   window.scrollTo({ top, behavior });
@@ -106,8 +124,9 @@ export function usePhoneStart(root: RefObject<HTMLElement | null>) {
         el.querySelectorAll<HTMLElement>('nav[aria-label="Blog categories"]'),
       ).find((nav) => nav.offsetParent !== null);
       if (!row) return;
-      // After the page has been drawn where it starts, so the scroll shows.
-      requestAnimationFrame(() => scrollToRow(row, 'smooth'));
+      // Once the row has finished gliding sideways, so it only ever moves
+      // one way at a time.
+      afterCategoryAnimation(() => scrollToRow(row, 'smooth'));
     }
   }, [root]);
 }
