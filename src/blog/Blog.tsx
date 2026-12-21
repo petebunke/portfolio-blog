@@ -52,6 +52,7 @@ export default function Blog({
   activeCategory,
   initialQuery = '',
   otherPosts = [],
+  refadeWhenGrown = false,
   children,
 }: {
   posts: PostSummary[];
@@ -62,6 +63,11 @@ export default function Blog({
    * match are listed there instead.
    */
   otherPosts?: PostSummary[];
+  /**
+   * The search page: when the cards gain posts (clearing the search, or a
+   * broader one), the list fades in afresh from the top.
+   */
+  refadeWhenGrown?: boolean;
   categories: Category[];
   heading?: string;
   description?: string | null;
@@ -108,19 +114,20 @@ export default function Blog({
     };
   }, [posts, otherPosts, query]);
 
-  // When the cards gain posts (clearing the search, or a broader one), the list
-  // fades in afresh from the top, rather than new cards fading in among ones
-  // already showing. Before the page is drawn, so nothing flashes.
+  // On the search page, when the cards gain posts (clearing the search, or a
+  // broader one), the list fades in afresh from the top, rather than new cards
+  // fading in among ones already showing. Before the page is drawn, so
+  // nothing flashes.
   const list = React.useRef<HTMLDivElement>(null);
   const gridIds = React.useRef<Set<string> | null>(null);
   React.useLayoutEffect(() => {
     const ids = new Set(featured.map((p) => p.id));
     const before = gridIds.current;
     gridIds.current = ids;
-    if (before && list.current && [...ids].some((id) => !before.has(id))) {
+    if (refadeWhenGrown && before && list.current && [...ids].some((id) => !before.has(id))) {
       replayReveal(list.current);
     }
-  }, [featured]);
+  }, [featured, refadeWhenGrown]);
 
   return (
     <MainContent

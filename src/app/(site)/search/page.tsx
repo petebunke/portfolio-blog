@@ -14,6 +14,7 @@ export default async function SearchPage() {
     heading: 'Search',
     description: 'Search results on petebunke.com.',
     activeCategory: null,
+    refadeWhenGrown: true,
   };
   return (
     // The search term comes from the URL (?q=...), which is only known in the
