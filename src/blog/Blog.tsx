@@ -10,6 +10,10 @@ import { revealOnScreen } from './Reveal';
 // Cards in the grid: two rows of 2, then a row of 3. The rest go in "Related work".
 const FEATURED_COUNT = 7;
 
+// On a category or tag page, how many posts from the rest of the site go
+// under "Related work" (the same two the home page has room for).
+const OTHER_COUNT = 2;
+
 // Splits text into lowercase words (letters and digits; "AI-built" is "ai" and "built").
 const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
@@ -53,7 +57,8 @@ export default function Blog({
   posts: PostSummary[];
   /**
    * Posts outside this listing (on a category or tag page, the rest of the
-   * site), listed under "Related work" after the listing's own extra posts.
+   * site). The first two are listed under "Related work", so it never repeats
+   * what the category or tag already shows.
    */
   otherPosts?: PostSummary[];
   categories: Category[];
@@ -89,7 +94,11 @@ export default function Blog({
     const inGrid = new Set(grid.map((p) => p.id));
     return {
       featured: grid,
-      latest: [...filtered.filter((p) => !inGrid.has(p.id)), ...search(otherPosts)],
+      latest: [
+        // Only if the listing has more posts than the grid holds.
+        ...filtered.filter((p) => !inGrid.has(p.id)),
+        ...search(otherPosts).slice(0, OTHER_COUNT),
+      ],
     };
   }, [posts, otherPosts, query]);
 

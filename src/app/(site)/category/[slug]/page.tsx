@@ -38,7 +38,7 @@ export default async function CategoryPage({ params }: PageProps<'/category/[slu
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
 
-  // This category's posts go in the grid; everything else is under "Related work".
+  // This category's posts go in the grid; two posts from elsewhere go under "Related work".
   const inListing = (p: (typeof posts)[number]) => p.category?.slug === slug;
 
   return (

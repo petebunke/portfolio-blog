@@ -31,7 +31,7 @@ export default async function TagPage({ params }: PageProps<'/tag/[slug]'>) {
   const tag = tags.find((t) => t.slug === slug);
   if (!tag) notFound();
 
-  // This tag's posts go in the grid; everything else is under "Related work".
+  // This tag's posts go in the grid; two posts from elsewhere go under "Related work".
   const inListing = (p: (typeof posts)[number]) => p.tags.some((t) => t.slug === slug);
 
   return (
